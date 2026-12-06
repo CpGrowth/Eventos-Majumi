@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Generador de presupuestos · Majumi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta interna del equipo de eventos, clara y rápida. IDEA: la mesa de trabajo del maître: a la izquierda la comanda, a la derecha el presupuesto impreso.
+   PICTURE: la vista previa viva de las páginas del PDF con la estética de la carta. COLOUR: crema #f4ede3, mármol #121010, cobre #b5713f.
+   TYPE: Cormorant Garamond en títulos y cifras, Jost en formularios. LAYOUT: formulario en tarjetas a la izquierda, vista previa fija a la derecha; en móvil, pestañas. */
+:root{color-scheme:light;--bg:#f4ede3;--paper:#fbf7f1;--ink:#231a14;--mut:#7a6a5c;--cu:#b5713f;--cu2:#d9a679;--cu3:#8a4f27;--mar:#121010;--line:#e2d4c3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;font-weight:300;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cu);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ---------- Páginas del PDF (A4) ---------- */
+.q-pg{width:210mm;height:297mm;position:relative;overflow:hidden;background:#f6f0e7;color:#241a14;font:300 10pt/1.5 Jost,sans-serif}
+.q-pg h1,.q-pg h2,.q-pg h3,.q-serif{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.05;margin:0}
+.q-pg p{margin:0}
+.q-marble{background:radial-gradient(120% 70% at 10% 0%,rgba(255,255,255,.07),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(181,113,63,.25),transparent 60%),linear-gradient(160deg,#1e1917,#0b0908 70%);color:#f1e7da}
+.q-veins{position:absolute;inset:0;width:100%;height:100%}
+.q-frame{position:absolute;left:9mm;top:9mm;right:9mm;bottom:9mm;border:.3mm solid rgba(217,166,121,.45)}
+.q-frame.dk{border-color:rgba(181,113,63,.3)}
+.q-cv{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;position:relative;padding:0 26mm}
+.q-cv img{width:44mm;margin-bottom:14mm}
+.q-kick{font-family:"Cormorant Garamond",serif;font-style:italic;color:#d9a679;font-size:16pt}
+.q-cv h1{font-size:38pt;font-weight:400;margin:4mm 0 3mm;color:#fff}
+.q-who{font-family:"Cormorant Garamond",serif;font-size:17pt;color:#e9dccb}
+.q-orn{display:flex;align-items:center;gap:4mm;width:70mm;margin:9mm auto;color:#d9a679;font-size:9pt}
+.q-orn:before,.q-orn:after{content:"";flex:1;height:.25mm;background:#d9a679;opacity:.6}
+.q-facts{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-top:.25mm solid rgba(217,166,121,.35);border-bottom:.25mm solid rgba(217,166,121,.35)}
+.q-facts div{padding:5mm 2mm;font-size:8pt;color:#b9a896;letter-spacing:.06em}
+.q-facts div+div{border-left:.25mm solid rgba(217,166,121,.25)}
+.q-facts b{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:17pt;letter-spacing:0;color:#fff;margin-bottom:1mm}
+.q-cvtot{margin-top:12mm}.q-cvtot span{display:block;font-size:8pt;letter-spacing:.2em;color:#d9a679}
+.q-cvtot b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:44pt;color:#fff}
+.q-foot{position:absolute;left:0;right:0;bottom:14mm;text-align:center;font-size:7.5pt;letter-spacing:.3em;color:#9c8b79}
+.q-in{position:relative;padding:20mm 20mm 24mm}
+.q-ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8mm}
+.q-ph img{height:13mm}.q-sec{font-size:7.5pt;letter-spacing:.3em;color:#7c6b5c}
+.q-num{font-family:"Cormorant Garamond",serif;font-style:italic;color:#b5713f;font-size:14pt;display:block}
+.q-pg h2{font-size:27pt;margin:1mm 0 2mm}
+.q-lead{color:#7c6b5c;font-size:9.5pt;max-width:150mm;margin-bottom:5mm!important}
+.q-cap{font-size:7pt;letter-spacing:.22em;color:#8a4f27;font-weight:500;display:flex;align-items:center;gap:3mm;margin:6mm 0 2.5mm}
+.q-cap:after{content:"";flex:1;height:.25mm;background:#d9a679;opacity:.6}
+.q-where{display:grid;grid-template-columns:20mm 1fr;gap:4mm;align-items:baseline;padding:3.5mm 5mm;background:#efe4d6;border-left:.6mm solid #b5713f;font-size:9.5pt;margin:3mm 0 4mm}
+.q-where small{font-size:6.8pt;letter-spacing:.22em;color:#8a4f27;font-weight:500}
+.q-ln{display:grid;grid-template-columns:1fr auto 24mm;gap:5mm;align-items:baseline;padding:2.2mm 0;border-bottom:.2mm dotted #e0d0bd}
+.q-ln b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:13pt;display:block;line-height:1.15}
+.q-ln i{font-style:normal;color:#7c6b5c;font-size:8.3pt;display:block}
+.q-qx{font-size:8.5pt;color:#7c6b5c;white-space:nowrap}
+.q-am{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:13pt;text-align:right;white-space:nowrap}
+.q-sub{display:flex;justify-content:space-between;align-items:baseline;margin:3mm 0 7mm;padding:3.5mm 5mm;background:#110f0e;color:#efe5d8;border-radius:1.2mm}
+.q-sub span{font-size:7.5pt;letter-spacing:.2em;text-transform:uppercase;color:#d9a679}
+.q-sub b{font-family:"Cormorant Garamond",serif;font-size:19pt;font-weight:500;color:#fff}
+.q-tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5mm;margin:2mm 0 7mm}
+.q-tl div{border-top:.5mm solid #b5713f;padding-top:3mm}
+.q-tl small{font-family:"Cormorant Garamond",serif;font-style:italic;color:#b5713f;font-size:12pt}
+.q-tl b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:15pt}
+.q-tl p{font-size:8.5pt;color:#7c6b5c}
+.q-dish{padding:2.1mm 0;border-bottom:.2mm dotted #e0d0bd}
+.q-dish b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:12.5pt;display:block;line-height:1.15}
+.q-dish i{font-style:normal;color:#7c6b5c;font-size:8.5pt;display:block}
+.q-mh{display:grid;grid-template-columns:1fr auto;align-items:end;padding:6mm 7mm;border-radius:1.2mm}
+.q-mh h3{font-size:24pt;color:#fff}
+.q-mh small{display:block;font-size:7.5pt;letter-spacing:.22em;color:#d9a679;margin-bottom:1mm}
+.q-pr{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;font-family:"Cormorant Garamond",serif;color:#d9a679;font-size:26pt;line-height:1}
+.q-pr span{font-family:Jost,sans-serif;font-size:7pt;color:#b9a896;letter-spacing:.12em}
+.q-two{display:grid;grid-template-columns:1fr 1fr;gap:9mm}
+.q-drink{margin-top:5mm;padding:4mm 6mm;border-left:.6mm solid #b5713f;background:#efe4d6;font-size:8.5pt}
+.q-drink b{font-weight:500;color:#8a4f27}
+.q-kids{display:grid;grid-template-columns:auto 1fr;gap:6mm;align-items:center;background:#fbf7f1;border:.25mm solid #e0d0bd;border-radius:1.2mm;padding:5mm 6mm}
+.q-kids h3{font-size:16pt}.q-kids p{font-size:9pt;color:#7c6b5c}
+.q-kp{font-family:"Cormorant Garamond",serif;font-size:30pt;color:#8a4f27;line-height:1}
+.q-kp span{display:block;font-family:Jost,sans-serif;font-size:7.5pt;color:#7c6b5c}
+.q-opt{display:grid;grid-template-columns:1fr auto;gap:5mm;padding:2.6mm 0;border-bottom:.2mm solid #e0d0bd}
+.q-opt h3{font-size:15pt}.q-opt p{font-size:8.5pt;color:#7c6b5c}
+.q-opt .v{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:12.5pt;color:#b5713f;white-space:nowrap;text-align:right}
+.q-pcs{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin:3mm 0 2mm}
+.q-pc{background:#fbf7f1;border:.25mm solid #e0d0bd;border-radius:1.2mm;overflow:hidden}
+.q-pc img{width:100%;height:21mm;object-fit:cover;display:block}
+.q-pc.big img{height:30mm}
+.q-pc div{padding:2mm 3mm;display:flex;justify-content:space-between;gap:2mm;align-items:baseline}
+.q-pc b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:10.5pt;line-height:1.1}
+.q-pc span{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:11pt;color:#8a4f27;white-space:nowrap}
+.q-brands{margin-top:3mm;background:#110f0e;color:#efe5d8;border-radius:1.2mm;padding:4mm 5mm}
+.q-g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 5mm}
+.q-g div{padding:2mm 0;border-top:.2mm solid rgba(217,166,121,.3)}
+.q-g small{display:block;font-size:6.3pt;letter-spacing:.2em;color:#d9a679}
+.q-g span{font-family:"Cormorant Garamond",serif;font-size:11.5pt}
+.q-sm{display:grid;grid-template-columns:1fr auto;gap:5mm;padding:3mm 0;border-bottom:.2mm solid #e0d0bd;align-items:baseline}
+.q-sm b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:14pt}.q-sm small{display:block;color:#7c6b5c;font-size:8.3pt}
+.q-sm .q-am{font-size:15pt}
+.q-total{margin-top:7mm;display:grid;grid-template-columns:1fr auto;align-items:center;padding:7mm 8mm;border-radius:1.2mm}
+.q-total small{display:block;font-size:7.5pt;letter-spacing:.24em;color:#d9a679}
+.q-avg{font-size:8.5pt;color:#b9a896;margin-top:1mm}
+.q-total b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:38pt;color:#fff;line-height:1;white-space:nowrap}
+.q-note{margin-top:5mm!important;font-size:8.3pt;color:#7c6b5c;white-space:pre-line}
+.q-sign{position:absolute;left:20mm;right:20mm;bottom:16mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:8pt;color:#7c6b5c;border-top:.25mm solid #e0d0bd;padding-top:4mm}
+.q-sign .q-serif{font-size:14pt;color:#241a14}
+.q-pn{position:absolute;bottom:9mm;right:20mm;font-size:7pt;letter-spacing:.2em;color:#7c6b5c}
+#qmeasure{position:fixed;left:-10000px;top:0;visibility:hidden}
+#qprint{position:fixed;left:-10000px;top:0}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;color:#efe5d8;background:radial-gradient(120% 80% at 15% 10%,rgba(255,255,255,.07),transparent 55%),radial-gradient(90% 60% at 90% 90%,rgba(181,113,63,.22),transparent 60%),linear-gradient(160deg,#1d1816,#0c0a09 70%)}
+.lbox{width:min(100%,380px);text-align:center}
+.lbox img{width:110px;margin-bottom:22px}
+.lbox h1{font-size:34px;color:#fff;margin-bottom:6px}
+.lbox p{color:#a8998a;margin:0 0 22px;font-size:14px}
+.lbox input{width:100%;min-height:50px;border-radius:4px;border:1px solid #4a3527;background:#1d1714;color:#f4ede3;padding:0 14px;font-size:16px;color-scheme:dark}
+.lbox button{width:100%;margin-top:12px;min-height:50px;border:0;border-radius:99px;background:var(--cu);color:#fff;font-size:16px}
+.lerr{color:#e9a297;min-height:1.4em;font-size:14px;margin-top:10px}
+</style>
+<section class="login" id="login" hidden>
+ <form class="lbox" id="lform">
+  <img src="../img/logo.png" alt="Majumi">
+  <h1>Generador de presupuestos</h1>
+  <p>Acceso para el equipo de eventos</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
+  <button type="submit" id="lbtn">Entrar</button>
+  <div class="lerr" id="lerr" aria-live="polite"></div>
+ </form>
+</section>
+
+<div id="app" hidden>
+<style>
+.top{background:var(--mar);color:#efe5d8;position:sticky;top:0;z-index:30;border-bottom:1px solid rgba(217,166,121,.3)}
+.top .in{display:flex;align-items:center;gap:10px;min-height:62px;padding:0 max(2vw,12px)}
+.top img{height:34px}
+.top h1{font-size:21px;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font-family:Jost;font-size:12px;color:#a8998a;font-weight:300}
+.ib{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(217,166,121,.45);background:none;color:#efe5d8;font-size:14px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.ib:hover{background:rgba(217,166,121,.15)}
+.ib.pri{background:var(--cu);border-color:var(--cu);color:#fff}
+.ib:disabled{opacity:.6;cursor:wait}
+.mtabs{display:none}
+.lay{display:grid;grid-template-columns:minmax(360px,520px) minmax(0,1fr);gap:0;min-height:calc(100vh - 62px)}
+.fcol{padding:18px max(2vw,12px) 80px;border-right:1px solid var(--line)}
+.pcol{position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;background:#d9cfc3;padding:22px}
+@media(max-width:900px){
+ .lay{grid-template-columns:1fr}.fcol{border:0}
+ .pcol{position:static;height:auto;min-height:calc(100vh - 120px)}
+ .mtabs{display:flex;gap:6px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:25}
+ .mtabs button{flex:1;min-height:42px;border-radius:99px;border:1px solid var(--line);background:var(--paper)}
+ .mtabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+ body[data-v=form] .pcol{display:none} body[data-v=prev] .fcol{display:none}
+ .top .hide-s{display:none}
+}
+</style>
+<header class="top"><div class="in">
+ <img src="../img/logo.png" alt="Majumi">
+ <h1>Generador de presupuestos<small id="savedmsg">Guardado en este dispositivo</small></h1>
+ <a class="ib hide-s" href="../admin/">Panel</a>
+ <button class="ib hide-s" id="bList">Mis presupuestos</button>
+ <button class="ib" id="bNew">Nuevo</button>
+ <button class="ib pri" id="bPdf">Descargar PDF</button>
+</div></header>
+<div class="mtabs" role="tablist"><button role="tab" data-mv="form" aria-selected="true">Datos</button><button role="tab" data-mv="prev" aria-selected="false">Vista previa</button><button id="bList2" aria-label="Mis presupuestos" style="flex:none;padding:0 14px">Guardados</button></div>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 16px 18px;margin-bottom:14px}
+.card>h2{font-size:24px;display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.card>h2 i{font-style:italic;color:var(--cu);font-size:18px}
+.hint{font-size:13px;color:var(--mut);margin:-6px 0 12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
+.f.full{grid-column:1/-1}
+.f input,.f select,.f textarea{font-size:16px;color:var(--ink);min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.f textarea{padding:10px 12px;min-height:70px;resize:vertical;line-height:1.45}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--cu2);outline-offset:0;border-color:var(--cu2)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.menus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.mb{text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:52px}
+.mb b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:18px}
+.mb span{font-size:13px;color:var(--mut);white-space:nowrap}
+.mb[aria-pressed=true]{border-color:var(--cu);box-shadow:0 0 0 1px var(--cu);background:#fdf7f0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row b{font-weight:500;font-size:15px}.row small{display:block;font-size:12.5px;color:var(--mut)}
+.tg{flex:none;width:52px;height:30px;border-radius:99px;border:1px solid var(--line);background:#e9ddcf;position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tg[aria-pressed=true]{background:var(--cu)}.tg[aria-pressed=true]::after{transform:translateX(22px)}
+.subopts{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+.ck{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:13.5px}
+.ck[aria-pressed=true]{background:#fdf0e3;border-color:var(--cu);color:var(--cu3)}
+.mom{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px;margin-top:12px}
+.momh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.momh input{flex:1;font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:600;border:0;border-bottom:1px solid var(--line);padding:4px 2px;background:none;min-height:40px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 62px 78px 36px;gap:6px;align-items:start;padding:8px 0;border-top:1px dotted var(--line)}
+.it .nm{display:flex;flex-direction:column;gap:4px}
+.it input{min-height:38px;border:1px solid var(--line);border-radius:5px;padding:0 8px;font-size:15px;background:#fff;width:100%}
+.it input.nt{font-size:13px;min-height:32px;color:var(--mut)}
+.it input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+.it .tot{grid-column:1/-1;font-size:12.5px;color:var(--mut);text-align:right;margin-top:-2px}
+.xb{width:36px;height:38px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--mut);font-size:18px}
+.xb:hover{color:#b3412f;border-color:#e3b3a9}
+.ithead{display:grid;grid-template-columns:minmax(0,1fr) 62px 78px 36px;gap:6px;font-size:11.5px;color:var(--mut);letter-spacing:.04em}
+.ithead span:nth-child(2),.ithead span:nth-child(3){text-align:right}
+.add{min-height:40px;padding:0 14px;border-radius:99px;border:1px dashed var(--cu2);background:none;color:var(--cu3);font-size:14px;margin-top:8px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.addrow select{min-height:40px;border-radius:99px;border:1px solid var(--line);padding:0 12px;background:#fff;font-size:14px;max-width:100%}
+.sumbox{position:sticky;bottom:0;background:var(--mar);color:#efe5d8;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;z-index:5}
+.sumbox b{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:500;color:#fff;white-space:nowrap}
+.sumbox small{display:block;color:#a8998a;font-size:12.5px}
+@media(max-width:420px){.g2{grid-template-columns:1fr}.menus{grid-template-columns:1fr}.it{grid-template-columns:minmax(0,1fr) 54px 70px 34px}.ithead{grid-template-columns:minmax(0,1fr) 54px 70px 34px}}
+</style>
+<div class="lay">
+ <section class="fcol" id="form">
+  <div class="card"><h2><i>I</i>Cliente y evento</h2>
+   <div class="g2">
+    <label class="f full">Nombre del cliente<input data-k="cliente" placeholder="Ej.: Laura Gómez" autocomplete="off"></label>
+    <label class="f full">Título del evento<input data-k="evento" list="evl" placeholder="Ej.: Primera Comunión de Lucía"></label>
+    <datalist id="evl"><option value="Primera Comunión"><option value="Bautizo"><option value="Cumpleaños"><option value="Cena de empresa"><option value="Reunión familiar"><option value="Despedida"></datalist>
+    <label class="f">Fecha<input type="date" data-k="fecha"></label>
+    <label class="f">Hora <span style="font-size:12px">(opcional)</span><input type="time" data-k="hora"></label>
+    <label class="f">Adultos<input type="number" min="0" max="500" inputmode="numeric" data-k="adultos" data-n></label>
+    <label class="f">Niños<input type="number" min="0" max="300" inputmode="numeric" data-k="ninos" data-n></label>
+    <label class="f full">Preparado por<input data-k="autor" placeholder="Tu nombre, sale al pie del PDF"></label>
+   </div>
+  </div>
+
+  <div class="card"><h2><i>II</i>Menú</h2>
+   <div class="seg" id="modo"><button data-modo="menu">Menú cerrado</button><button data-modo="carta">A la carta por momentos</button></div>
+   <div id="menuBox">
+    <div class="menus" id="menus"></div>
+    <div class="row" style="margin-top:10px"><div><b>Menú infantil</b><small>Bandeja: fingers de rosada o pollo, patatas, 3 croquetas y bebida</small></div>
+     <label class="f" style="width:90px">€ / niño<input type="number" min="0" step="0.5" data-k="kidsPrice" data-n></label><button class="tg" data-t="kidsMenu" aria-label="Incluir menú infantil"></button></div>
+   </div>
+   <div id="cartaBox">
+    <p class="hint" style="margin:12px 0 0">Platos de carta con precio de carta, repartidos en los momentos del día. La cantidad por el precio da el importe de cada línea.</p>
+    <div id="moms"></div>
+    <div class="addrow"><button class="add" id="addMom">+ Añadir momento</button><button class="add" id="tplMom">Plantilla: bienvenida, comida y final</button></div>
+   </div>
+  </div>
+
+  <div class="card"><h2><i>III</i>Extras incluidos</h2>
+   <p class="hint">Lo que el cliente ya ha decidido contratar. Suma al total.</p>
+   <div id="extras"></div>
+   <div class="addrow"><select id="catSel" aria-label="Añadir del catálogo"><option value="">Añadir del catálogo…</option></select><button class="add" id="addFree" style="margin:0">+ Línea libre</button></div>
+  </div>
+
+  <div class="card"><h2><i>IV</i>Opcionales a mostrar</h2>
+   <p class="hint">Salen en el PDF como opciones con su precio, sin sumar al total. Si no activas nada, el apartado no aparece.</p>
+   <div id="opts"></div>
+  </div>
+
+  <div class="card"><h2><i>V</i>Cierre</h2>
+   <div class="g2">
+    <label class="f full">IVA<select data-k="iva"><option value="incl">Precios con IVA incluido</option><option value="mas">Precios sin IVA (IVA no incluido)</option><option value="no">No mencionar el IVA</option></select></label>
+    <label class="f full">Nota final<textarea data-k="nota" rows="3"></textarea></label>
+   </div>
+  </div>
+  <div class="sumbox"><div><small id="sumsub">Total estimado</small><b id="sumtot">0 €</b></div><button class="ib pri" id="bPdf2">Descargar PDF</button></div>
+ </section>
+
+<style>
+.pv{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pw{position:relative;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);background:#fff}
+.pw>.q-pg{transform-origin:0 0;position:absolute;left:0;top:0}
+.pvhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 auto 12px;font-size:13px;color:#5d4f43}
+</style>
+ <section class="pcol" id="prev"><div class="pvhead" id="pvhead"></div><div class="pv" id="pv"></div></section>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(18,16,16,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(100%,440px);background:var(--bg);z-index:41;display:flex;flex-direction:column;box-shadow:-20px 0 40px -20px rgba(0,0,0,.4)}
+.dh{background:var(--mar);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.dh h2{font-size:26px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid rgba(217,166,121,.45);background:none;color:#efe5d8;font-size:22px}
+.dl{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.sv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left}
+.sv.cur{border-color:var(--cu);box-shadow:0 0 0 1px var(--cu)}
+.sv h3{font-size:19px}
+.sv p{margin:0;font-size:13px;color:var(--mut)}
+.sv .a{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
+.sv .a button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px}
+.sv .a button.del{color:#a3402f}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Mis presupuestos"><div class="dh"><h2>Mis presupuestos</h2><button class="x" id="dclose" aria-label="Cerrar">×</button></div><div class="dl" id="dl"></div></aside>
+</div>
+<div id="qmeasure"></div>
+
+<script src="../config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const API=window.MAJUMI_API||'';
+const IMG='../img/';
+const eur=v=>{v=Math.round((+v||0)*100)/100;const[i,d]=v.toFixed(2).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d==='00'?'':','+d)+' €'};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();return `${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- Catálogo ---------- */
+const MENUS=[
+ {id:'m1',name:'Menú 1',tag:'Menú de grupo',p:60},{id:'m2',name:'Menú 2',tag:'Menú de grupo',p:75},
+ {id:'m3',name:'Menú 3',tag:'Menú de grupo',p:85},{id:'m4',name:'Menú 4',tag:'Menú de grupo',p:100},
+ {id:'c1',name:'Canapés Estándar',tag:'Menú cóctel',p:70},{id:'c2',name:'Canapés Premium',tag:'Menú cóctel',p:80}];
+const DISH={
+ m1:[['Platos fríos para compartir · cada 4',[['Tabla de quesos Majumi'],['Croquetas de jamón y queso payoyo'],['Ensaladilla rusa con langostinos','Con marisco y el toque del chef'],['Playboy Roll','Uramaki de aguacate y langostino panko, con tartar de atún, spicy mayo y teriyaki']]],['Principal a elegir · uno por persona',[['Lubina a la plancha','Con mantequilla de tomate y lima y arroz thai'],['Solomillo de cerdo al turnedó','Con parmentier trufada y demi-glace']]],['Postre',[['Postres variados']]]],
+ m2:[['Entrantes para compartir · cada 4',[['Tabla de embutidos Majumi'],['Ceviche de pulpo y gamba'],['Majumi Vieira Roll','Uramaki de langostino panko y aguacate, con tartar de vieiras y chile'],['Pulpo frito con guacamole Majumi'],['Mejillones al estilo thai']]],['Principal · elección individual',[['Lomo de corvina','Crema de marisco, puré de coliflor tostada y salicornia'],['Carrillada de ternera al PX','Puré de castañas y patata, y setas salteadas']]],['Postre',[['Tarta de pistacho']]]],
+ m3:[['Para compartir · cada 4',[['Tabla de quesos Majumi'],['Ensalada de hojaldre y queso de cabra'],['Tataki de salmón','Con crema de aguacate y gel de maracuyá'],['Playboy Roll','Uramaki de aguacate y langostino panko, con tartar de atún, spicy mayo y teriyaki']]],['Para compartir · segundos',[['Lubina a la plancha','Con mantequilla de tomate y lima y arroz thai'],['Risotto de pulpo y langostino'],['Entrecot de lomo bajo','400 g']]],['Postre',[['Postres variados']]]],
+ m4:[['Entrantes para compartir · cada 4',[['Tabla de embutidos Majumi'],['Revuelto de carabinero, cangrejo y setas'],['Tataki de atún con ajoblanco','Una fusión entre Japón y Málaga'],['Nigiri steak tartar'],['Vieiras gratinadas con mayo de ostra']]],['Principal · elección individual',[['Suprema de rodaballo asada','Con crema ligera de erizo de mar y trigueros'],['Solomillo de ternera Rossini']]],['Postre',[['Muerte por chocolate','Tarta de chocolate con frosting de Nutella']]]],
+ c1:[['Canapés',[['Mini ensaladilla rusa'],['Mini guacamole'],['Mini tartar de salmón'],['Vasito de salmorejo con jamón y huevo'],['Croquetas de jamón y queso payoyo'],['Brocheta de langostino rebozado','Con mayo wasabi']]],['Canapés calientes',[['Pinchos de churrasco de pollo marinado'],['Mini burgers de ternera con cheddar'],['Pincho de gambas al ajillo'],['Risotto de presa ibérica']]],['Dulce',[['Brownies'],['Brocheta de frutas']]]],
+ c2:[['Canapés',[['Mini guacamole'],['Zamburiñas gratinadas con mayo de ostra'],['Volován de tartar de salmón','Con mayo de remolacha'],['Croquetas de pulpo y gambas'],['Brocheta de langostino rebozado','Con mayo wasabi']]],['Canapés calientes',[['Mini burgers de ternera con cheddar'],['Pinchos de churrasco de pollo marinado'],['Pincho de carpaccio de pulpo a la gallega']]],['Dulce',[['Brocheta de fruta'],['Brownies']]]]};
+const DRINK={def:'Una botella de vino de la casa por cada 4 personas (tinto, blanco, rosado, generoso o espumoso). Refrescos, agua, cerveza y tinto de verano ilimitados del primer plato al postre.',m4:'Una botella de vino por cada 4 personas: Tomás Postigo 3er Año, Mauro Godello o Rosado Miraval. Refrescos, agua, cerveza y tinto de verano ilimitados del primer plato al postre.'};
+const STANDS=[['sushi','Stand de sushi',450,'Nuestra cocina nikkei servida al momento en tablas de bambú.'],['quesos','Stand de quesos',500,'Quesos con jamón ibérico al corte, fruta y panes artesanos.'],['fritura','Fritura malagueña',550,'Recién frita, en cestas de mimbre con limón y salsas caseras.']];
+const PHOTO=[['premium','Fotomatón premium',550],['fotomaton','Fotomatón',450],['p360','Plataforma 360',500],['glitter','Glitter bar','desde 190 €'],['love','Letras LOVE',100],['horaloca','Hora loca','desde 850 €'],['audio','Teléfono audiolibro',50],['video','Teléfono videolibro',90]];
+const BRANDS='<div class="q-brands"><div class="q-g"><div><small>RON</small><span>Barceló · Legendario</span></div><div><small>WHISKY</small><span>Ballantine\'s · DYC 8 años</span></div><div><small>VODKA</small><span>Absolut · AU</span></div><div><small>GINEBRA</small><span>Beefeater · Larios</span></div><div><small>GINEBRA DE SABOR</small><span>Puerto de Indias fresa · melón</span></div><div><small>SIN ALCOHOL</small><span>Tanqueray 0,0 · licor de manzana 0,0</span></div></div></div>';
+const CAT=[
+ ['barra','Barra libre (1 hora, adultos)',G=>({n:'Barra libre · 1 hora',d:`${G.adultos} personas × 10 € + 450 € por hora`,q:1,p:G.adultos*10+450})],
+ ['barra2','Barra libre (2 horas, adultos)',G=>({n:'Barra libre · 2 horas',d:`${G.adultos} personas × 10 € + 450 € por hora`,q:1,p:G.adultos*10+900})],
+ ['tickets','Tickets de copa',()=>({n:'Tickets de copa',d:'Una copa con marcas seleccionadas',q:10,p:10})],
+ ['anim','Animación infantil (por hora y monitor)',()=>({n:'Animación infantil',d:'2 monitores × 3 horas · 65 € por hora y monitor',q:6,p:65})],
+ ['magia','Show de magia',()=>({n:'Show de magia',d:'Espectáculo para toda la familia',q:1,p:350})],
+ ...STANDS.map(s=>['st-'+s[0],s[1],()=>({n:s[1],d:s[3],q:1,p:s[2]})]),
+ ['ph-premium','Fotomatón premium',()=>({n:'Fotomatón premium',d:'3 horas · impresión inmediata y copias ilimitadas',q:1,p:550})],
+ ['ph-fotomaton','Fotomatón',()=>({n:'Fotomatón',d:'3 horas · dos copias por foto y vídeo-mensajes',q:1,p:450})],
+ ['ph-360','Plataforma 360',()=>({n:'Plataforma 360',d:'3 horas · vídeos ilimitados con descarga por QR',q:1,p:500})],
+ ['ph-combo','Fotomatón premium + Plataforma 360',()=>({n:'Fotomatón premium + Plataforma 360',d:'Pack combinado, 3 horas',q:1,p:950})],
+ ['ph-love','Letras LOVE',()=>({n:'Letras LOVE iluminadas',d:'',q:1,p:100})]];
+const OPTS=[['chuches','Mesa de chuches','Con presupuesto de la proveedora'],['stands','Stands gastronómicos','Sushi, quesos y fritura malagueña'],['photo','Photocall y fotomatón','Catálogo de Photoqueen con fotos'],['barra','Barra libre y tickets','Precios y marcas'],['anim','Animación infantil','65 € por hora y monitor'],['magia','Show de magia','350 €']];
+const NOTA='Si queréis cambiar cantidades o platos, lo ajustamos sin problema. Presupuesto sujeto a confirmación del número final de invitados.';
+const blank=()=>({id:uid(),cliente:'',evento:'',fecha:'',hora:'',adultos:20,ninos:0,autor:'',modo:'menu',menu:'m2',kidsMenu:true,kidsPrice:25,moms:[],extras:[],opt:{chuches:false,stands:false,photo:false,barra:false,anim:false,magia:false},chuchesCon:'nuestra proveedora',stands:{sushi:true,quesos:true,fritura:true},iva:'incl',nota:NOTA});
+const tplMoms=()=>[{t:'Bienvenida',w:'',it:[]},{t:'Comida',w:'',it:[]},{t:'Final',w:'',it:[]}];
+
+/* ---------- Estado y guardado ---------- */
+let LIST=[];try{LIST=JSON.parse(localStorage.getItem('majumi-gen')||'[]')}catch(e){}
+let G=null;
+function persist(){G.upd=Date.now();const i=LIST.findIndex(x=>x.id===G.id);if(i<0)LIST.unshift(G);else LIST[i]=G;try{localStorage.setItem('majumi-gen',JSON.stringify(LIST));localStorage.setItem('majumi-gen-cur',G.id);$('savedmsg').textContent='Guardado en este dispositivo'}catch(e){$('savedmsg').textContent='No se pudo guardar en este dispositivo'}}
+function openG(g){G=Object.assign(blank(),JSON.parse(JSON.stringify(g)));G.opt=Object.assign(blank().opt,G.opt);fillForm();refresh()}
+
+/* ---------- Cálculo ---------- */
+function lines(){
+ const L=[];const m=MENUS.find(x=>x.id===G.menu);
+ if(G.modo==='menu'){L.push([`${m.name} · adultos`,`${G.adultos} × ${eur(m.p)}`,G.adultos*m.p]);if(G.kidsMenu&&G.ninos)L.push(['Menú infantil',`${G.ninos} × ${eur(G.kidsPrice)}`,G.ninos*G.kidsPrice])}
+ else G.moms.forEach(mo=>{const s=mo.it.reduce((a,i)=>a+(+i.q||0)*(+i.p||0),0);if(mo.it.length)L.push([mo.t||'Momento',mo.it.map(i=>i.n).filter(Boolean).slice(0,5).join(', '),s])});
+ G.extras.forEach(x=>L.push([x.n||'Extra',x.q!=1?`${x.q} × ${eur(x.p)}`:(x.d||''),(+x.q||0)*(+x.p||0)]));
+ return L;
+}
+const total=()=>lines().reduce((a,l)=>a+l[2],0);
+
+/* ---------- Formulario ---------- */
+function fillForm(){
+ document.querySelectorAll('[data-k]').forEach(el=>{el.value=G[el.dataset.k]??''});
+ drawStatic();
+}
+function drawStatic(){
+ document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===G.modo));
+ $('menuBox').hidden=G.modo!=='menu';$('cartaBox').hidden=G.modo!=='carta';
+ $('menus').innerHTML=MENUS.map(m=>`<button class="mb" data-menu="${m.id}" aria-pressed="${G.menu===m.id}"><b>${m.name}</b><span>${m.p} € · ${m.tag.replace('Menú ','')}</span></button>`).join('');
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!G[b.dataset.t]));
+ drawMoms();drawExtras();drawOpts();
+}
+const itRow=(it,path)=>`<div class="it" data-path="${path}"><div class="nm"><input data-f="n" value="${esc(it.n)}" placeholder="Plato o concepto" aria-label="Concepto"><input class="nt" data-f="d" value="${esc(it.d)}" placeholder="Nota (opcional)" aria-label="Nota"></div><input type="number" min="0" step="1" data-f="q" value="${esc(it.q)}" aria-label="Cantidad"><input type="number" min="0" step="0.5" data-f="p" value="${esc(it.p)}" aria-label="Precio unidad"><button class="xb" data-del="${path}" aria-label="Quitar línea">×</button><div class="tot">${eur((+it.q||0)*(+it.p||0))}</div></div>`;
+const head='<div class="ithead"><span>Concepto</span><span>Cant.</span><span>€ / ud.</span><span></span></div>';
+function drawMoms(){
+ $('moms').innerHTML=G.moms.map((mo,i)=>`<div class="mom"><div class="momh"><input data-mf="t" data-mi="${i}" value="${esc(mo.t)}" aria-label="Nombre del momento"><button class="xb" data-delmom="${i}" aria-label="Quitar momento">×</button></div>
+ <label class="f" style="margin-bottom:8px">Dónde (sale en el PDF)<textarea data-mf="w" data-mi="${i}" rows="2" placeholder="Ej.: Mesa en el exterior, mesas altas y mimbre">${esc(mo.w)}</textarea></label>
+ ${mo.it.length?head:''}${mo.it.map((it,j)=>itRow(it,`m.${i}.${j}`)).join('')}<button class="add" data-additem="${i}">+ Añadir plato</button></div>`).join('')||'<p class="hint" style="margin-top:12px">Añade un momento o usa la plantilla para empezar.</p>';
+}
+function drawExtras(){$('extras').innerHTML=(G.extras.length?head:'')+G.extras.map((it,j)=>itRow(it,`x.${j}`)).join('')}
+function drawOpts(){
+ $('opts').innerHTML=OPTS.map(o=>`<div class="row"><div><b>${o[1]}</b><small>${o[2]}</small></div><button class="tg" data-opt="${o[0]}" aria-pressed="${!!G.opt[o[0]]}" aria-label="Mostrar ${o[1]}"></button></div>`+
+ (o[0]==='chuches'&&G.opt.chuches?`<div class="subopts" style="display:block"><label class="f">La prepara<input data-k="chuchesCon" value="${esc(G.chuchesCon)}" placeholder="Ej.: Natalia"></label></div>`:'')+
+ (o[0]==='stands'&&G.opt.stands?`<div class="subopts">${STANDS.map(s=>`<button class="ck" data-st="${s[0]}" aria-pressed="${!!G.stands[s[0]]}">${s[1]} · ${s[2]} €</button>`).join('')}</div>`:'')).join('');
+}
+function getItem(path){const p=path.split('.');return p[0]==='m'?G.moms[+p[1]].it[+p[2]]:G.extras[+p[1]]}
+$('form').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.k){G[t.dataset.k]=t.hasAttribute('data-n')?Math.max(0,+t.value||0):t.value;refresh();return}
+ if(t.dataset.mf){G.moms[+t.dataset.mi][t.dataset.mf]=t.value;refresh();return}
+ const row=t.closest('[data-path]');if(row&&t.dataset.f){const it=getItem(row.dataset.path);it[t.dataset.f]=t.type==='number'?(t.value===''?'':+t.value):t.value;row.querySelector('.tot').textContent=eur((+it.q||0)*(+it.p||0));refresh()}
+});
+$('form').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.modo){G.modo=b.dataset.modo;if(G.modo==='carta'&&!G.moms.length)G.moms=tplMoms();drawStatic();refresh();return}
+ if(b.dataset.menu){G.menu=b.dataset.menu;drawStatic();refresh();return}
+ if(b.dataset.t){G[b.dataset.t]=!G[b.dataset.t];drawStatic();refresh();return}
+ if(b.dataset.opt){G.opt[b.dataset.opt]=!G.opt[b.dataset.opt];drawOpts();refresh();return}
+ if(b.dataset.st){G.stands[b.dataset.st]=!G.stands[b.dataset.st];drawOpts();refresh();return}
+ if(b.dataset.additem){G.moms[+b.dataset.additem].it.push({n:'',d:'',q:1,p:''});drawMoms();refresh();const r=$('moms').querySelectorAll(`[data-path^="m.${b.dataset.additem}."] input[data-f=n]`);r[r.length-1]?.focus();return}
+ if(b.dataset.del){const p=b.dataset.del.split('.');if(p[0]==='m'){G.moms[+p[1]].it.splice(+p[2],1);drawMoms()}else{G.extras.splice(+p[1],1);drawExtras()}refresh();return}
+ if(b.dataset.delmom){const mo=G.moms[+b.dataset.delmom];if(mo.it.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';b.style.width='auto';return}G.moms.splice(+b.dataset.delmom,1);drawMoms();refresh();return}
+ if(b.id==='addMom'){G.moms.push({t:'Nuevo momento',w:'',it:[]});drawMoms();refresh();return}
+ if(b.id==='tplMom'){G.moms=G.moms.concat(tplMoms());drawMoms();refresh();return}
+ if(b.id==='addFree'){G.extras.push({n:'',d:'',q:1,p:''});drawExtras();refresh();const r=$('extras').querySelectorAll('input[data-f=n]');r[r.length-1]?.focus();return}
+});
+$('catSel').innerHTML+=CAT.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+$('catSel').onchange=e=>{const c=CAT.find(x=>x[0]===e.target.value);if(c){G.extras.push(c[2](G));drawExtras();refresh()}e.target.value=''};
+
+/* ---------- Páginas del PDF ---------- */
+function coverHTML(T){
+ const pax=G.adultos+G.ninos,d=G.fecha?pd(G.fecha):null;
+ return `<section class="q-pg q-marble"><svg class="q-veins" viewBox="0 0 210 297" preserveAspectRatio="none"><path d="M-5 230 C40 205 70 245 120 215 S185 175 215 190" stroke="#d9a679" stroke-opacity=".22" stroke-width=".3" fill="none"/><path d="M-5 70 C35 55 80 90 130 62 S190 30 215 42" stroke="#fff" stroke-opacity=".07" stroke-width=".3" fill="none"/></svg><div class="q-frame"></div>
+ <div class="q-cv"><img src="${IMG}logo.png" alt=""><div class="q-kick">Vuestro presupuesto</div><h1>${esc(G.evento||'Vuestro evento')}</h1><div class="q-who">${G.cliente?'Para '+esc(G.cliente):'&nbsp;'}</div><div class="q-orn">✦</div>
+ <div class="q-facts"><div>${d?`<b>${d.getDate()} de ${MES[d.getMonth()]}</b>${DIA[d.getDay()].toUpperCase()} · ${d.getFullYear()}${G.hora?' · '+esc(G.hora)+' H':''}`:'<b>Fecha</b>POR CONFIRMAR'}</div><div><b>${pax} invitados</b>${G.adultos} ADULTOS${G.ninos?` · ${G.ninos} NIÑOS`:''}</div><div><b>Majumi Beach</b>MÁLAGA</div></div>
+ <div class="q-cvtot"><span>TOTAL ESTIMADO</span><b>${eur(T)}</b></div></div><div class="q-foot">MAJUMIBEACH.COM</div></section>`;
+}
+const lnHTML=it=>`<div class="q-ln"><div><b>${esc(it.n||'—')}</b>${it.d?`<i>${esc(it.d)}</i>`:''}</div><span class="q-qx">${+it.q||0} × ${eur(it.p)}</span><span class="q-am">${eur((+it.q||0)*(+it.p||0))}</span></div>`;
+const R=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+function sections(T){
+ const S=[];let n=0;
+ const h=(t,lead)=>`<span class="q-num">${R[n++]}</span><h2>${t}</h2>${lead?`<p class="q-lead">${lead}</p>`:''}`;
+ if(G.modo==='menu'){
+  const m=MENUS.find(x=>x.id===G.menu),secs=DISH[G.menu];
+  const col=a=>a.map(s=>`<div class="q-cap">${esc(s[0]).toUpperCase()}</div>`+s[1].map(d=>`<div class="q-dish"><b>${esc(d[0])}</b>${d[1]?`<i>${esc(d[1])}</i>`:''}</div>`).join('')).join('');
+  const b=[h('La mesa','El menú elegido para los adultos'+(G.kidsMenu&&G.ninos?' y la bandeja de los peques':'')+'. Cocina de Majumi con producto de Málaga y un guiño nikkei.')+`<div class="q-mh q-marble"><div><small>${m.tag.toUpperCase()} · ${G.adultos} ADULTOS</small><h3>${m.name}</h3></div><div class="q-pr">${eur(m.p)}<span>POR PERSONA</span></div></div>`,
+   `<div class="q-two"><div>${col(secs.slice(0,1))}</div><div>${col(secs.slice(1))}</div></div>`,`<div class="q-drink"><b>Bebida incluida:</b> ${G.menu==='m4'?DRINK.m4:DRINK.def}</div>`];
+  if(G.kidsMenu&&G.ninos)b.push(`<div class="q-cap" style="margin-top:8mm">LOS PEQUES · ${G.ninos} NIÑOS</div><div class="q-kids"><div class="q-kp">${eur(G.kidsPrice)}<span>por niño</span></div><div><h3>Bandeja infantil</h3><p>Fingers de rosada o de pollo casero, a elegir · Patatas fritas naturales · 3 croquetas de jamón y queso · Bebida durante la comida</p></div></div>`);
+  S.push({sec:'GASTRONOMÍA',blocks:b});
+ }else{
+  const ms=G.moms.filter(m=>m.it.length||m.w);
+  if(ms.length){
+   const intro=`<span class="q-num">El día</span><h2>Vuestra celebración</h2><p class="q-lead">Recogemos aquí lo que hemos hablado: los momentos del día, dónde estaréis en cada uno y lo que os apetece tomar. Es un menú a la carta, con nuestros precios de carta.</p><div class="q-tl">${ms.map((m,i)=>`<div><small>${R[i]}</small><b>${esc(m.t)}</b><p>${esc((m.w||'').split(/[.:]/)[0])}</p></div>`).join('')}</div>`;
+   ms.forEach((m,i)=>{
+    const s=m.it.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0);
+    const first=(i===0?intro:'')+h(esc(m.t))+(m.w?`<div class="q-where"><small>DÓNDE</small>${esc(m.w)}</div>`:'');
+    const b=m.it.length?m.it.map(lnHTML):[''];b[b.length-1]+=`<div class="q-sub"><span>Subtotal ${esc(m.t.toLowerCase())}</span><b>${eur(s)}</b></div>`;
+    b[0]=first+b[0];const whole=b.join('');S.push({sec:(m.t||'').toUpperCase(),blocks:fits('X',whole,false)?[whole]:b});
+   });
+  }
+ }
+ if(G.extras.length){const b=G.extras.map(lnHTML);b[0]=h('Extras incluidos','Lo que habéis elegido añadir a la celebración.')+b[0];b[b.length-1]+=`<div class="q-sub"><span>Subtotal extras</span><b>${eur(G.extras.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0))}</b></div>`;S.push({sec:'EXTRAS',blocks:b})}
+ const o=G.opt,ob=[];
+ if(o.chuches)ob.push(`<div class="q-opt"><div><h3>Mesa de chuches</h3><p>La prepara ${esc(G.chuchesCon||'nuestra proveedora')}. Os ponemos en contacto y os pasa su propuesta.</p></div><span class="v">Presupuesto aparte</span></div>`);
+ if(o.stands){const st=STANDS.filter(s=>G.stands[s[0]]);if(st.length)ob.push(`<div class="q-opt" style="border:0"><div><h3>Stands gastronómicos</h3><p>Montados en nuestras cabañas frente al mar, ideales para la bienvenida.</p></div><span class="v"></span></div><div class="q-pcs">${st.map(s=>`<div class="q-pc big"><img src="${IMG}st_${s[0]}.jpg" alt=""><div><b>${s[1]}</b><span>${s[2]} €</span></div></div>`).join('')}</div>`)}
+ if(o.barra)ob.push(`<div class="q-opt"><div><h3>Barra libre</h3><p>10 € por persona + 450 € por hora · Ej.: ${G.adultos} adultos, 1 hora = ${eur(G.adultos*10+450)}</p></div><span class="v">Desde ${eur(G.adultos*10+450)}</span></div><div class="q-opt" style="border:0"><div><h3>Tickets de copa</h3><p>Una copa con cualquiera de las marcas de la barra</p></div><span class="v">10 € / ticket</span></div>${BRANDS}`);
+ if(o.anim)ob.push(`<div class="q-opt"><div><h3>Animación infantil</h3><p>Monitores para que los niños disfruten mientras los mayores comen</p></div><span class="v">65 € / hora y monitor</span></div>`);
+ if(o.magia)ob.push(`<div class="q-opt"><div><h3>Show de magia</h3><p>Espectáculo para toda la familia</p></div><span class="v">350 €</span></div>`);
+ if(o.photo)ob.push(`<div class="q-opt" style="border:0"><div><h3>Photocall y fotomatón</h3><p>Con Photoqueen Málaga, servicios de 3 horas · fotomatón premium + 360 juntos: 950 €</p></div><span class="v">Según catálogo</span></div><div class="q-pcs">${PHOTO.slice(0,6).map(p=>`<div class="q-pc"><img src="${IMG}${p[0]}.jpg" alt=""><div><b>${p[1]}</b><span>${typeof p[2]==='number'?p[2]+' €':p[2]}</span></div></div>`).join('')}</div>`);
+ if(ob.length){ob[0]=h('Opcionales','Otras opciones que podéis añadir. No están incluidas en el total.')+ob[0];S.push({sec:'OPCIONALES',blocks:ob})}
+ const L=lines(),pax=G.adultos+G.ninos||1;
+ const iva={incl:'Precios con IVA incluido.',mas:'Precios sin IVA (IVA no incluido).',no:''}[G.iva];
+ const rb=[h('Vuestro presupuesto',`${esc(G.evento||'Vuestro evento')}${G.fecha?' · '+(()=>{const d=pd(G.fecha);return `${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`})():''} · ${G.adultos} adultos${G.ninos?' y '+G.ninos+' niños':''}.`)];
+ L.forEach(l=>rb.push(`<div class="q-sm"><div><b>${esc(l[0])}</b>${l[1]?`<small>${esc(l[1])}</small>`:''}</div><span class="q-am">${eur(l[2])}</span></div>`));
+ rb.push(`<div class="q-total q-marble"><div><small>TOTAL ESTIMADO</small><div class="q-avg">${pax} invitados · ${eur(T/pax)} de media por invitado</div></div><b>${eur(T)}</b></div>`);
+ const note=[iva,ob.length?'Los opcionales van aparte, según lo que decidáis.':'',G.nota].filter(Boolean).join(' ');
+ if(note)rb.push(`<p class="q-note">${esc(note)}</p>`);
+ S.push({sec:'PRESUPUESTO',blocks:rb,last:true,newPage:true});
+ return S;
+}
+const shell=(sec,inner,no,last)=>`<section class="q-pg"><div class="q-frame dk"></div><div class="q-in"><div class="q-ph"><span class="q-sec">${sec}</span><img src="${IMG}logo_dark.png" alt=""></div>${inner}</div>${last?`<div class="q-sign"><div><div class="q-serif">Majumi Beach</div>Departamento de eventos${G.autor?' · '+esc(G.autor):''}</div><div style="text-align:right">majumibeach.com<br>Propuesta del ${today()}</div></div>`:`<div class="q-pn">${String(no).padStart(2,'0')}</div>`}</section>`;
+function fits(sec,inner,last){
+ const m=$('qmeasure');m.innerHTML=shell(sec,inner,1,last);
+ const q=m.querySelector('.q-in');return q.scrollHeight<=m.firstElementChild.clientHeight-(last?mm(30):0);
+}
+const mm=v=>v*96/25.4;
+function pages(){
+ const T=total(),P=[coverHTML(T)];let cur=null,no=1;
+ for(const s of sections(T)){
+  if(s.newPage||!cur||(s.last))cur=null;
+  for(const blk of s.blocks){
+   if(cur&&fits(cur.sec,cur.html+blk,cur.last)){cur.html+=blk;continue}
+   cur={sec:s.sec,html:blk,last:!!s.last};P.push(cur);
+  }
+  if(s.last&&cur&&cur.html&&!fits(cur.sec,cur.html,true)){/* resumen muy largo: queda sin firma superpuesta */cur.last=false}
+ }
+ $('qmeasure').innerHTML='';
+ return P.map(p=>typeof p==='string'?p:shell(p.sec,p.html,++no,p.last));
+}
+
+/* ---------- Vista previa ---------- */
+let rt=null,PAGES=[];
+function refresh(){
+ const T=total();$('sumtot').textContent=eur(T);$('sumsub').textContent=`Total estimado · ${G.adultos+G.ninos} invitados`;
+ clearTimeout(rt);rt=setTimeout(()=>{persist();drawPreview()},250);
+}
+function drawPreview(){
+ PAGES=pages();
+ const W=Math.min($('prev').clientWidth-44,760),k=W/mm(210);
+ $('pvhead').style.width=W+'px';$('pvhead').innerHTML=`<span>${PAGES.length} páginas · A4</span><span>${esc(G.cliente||'Sin cliente')}</span>`;
+ $('pv').innerHTML=PAGES.map(p=>`<div class="pw" style="width:${W}px;height:${mm(297)*k}px">${p}</div>`).join('');
+ $('pv').querySelectorAll('.pw>.q-pg').forEach(e=>e.style.transform=`scale(${k})`);
+}
+new ResizeObserver(()=>{if(G)drawPreview()}).observe($('prev'));
+
+/* ---------- PDF ---------- */
+const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+async function makePDF(){
+ const bs=[$('bPdf'),$('bPdf2')];bs.forEach(b=>{b.disabled=true});const set=t=>bs.forEach(b=>b.textContent=t);
+ const root=document.createElement('div');root.id='qprint';root.innerHTML=pages().join('');document.body.appendChild(root);
+ try{
+  if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await document.fonts.ready;
+  await Promise.all([...root.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});const pg=root.querySelectorAll('.q-pg');
+  for(let i=0;i<pg.length;i++){set(`Generando ${i+1}/${pg.length}…`);const c=await html2canvas(pg[i],{scale:2,useCORS:true,backgroundColor:null,logging:false});if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST')}
+  const fn=`Presupuesto ${G.evento||'evento'}${G.cliente?' - '+G.cliente:''} - Majumi`.replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim();
+  doc.save(fn+'.pdf');
+ }catch(e){$('savedmsg').textContent='No se pudo generar el PDF. Revisa la conexión.'}
+ finally{root.remove();bs.forEach(b=>b.disabled=false);set('Descargar PDF')}
+}
+$('bPdf').onclick=makePDF;$('bPdf2').onclick=makePDF;
+
+/* ---------- Mis presupuestos ---------- */
+function openList(){
+ $('dl').innerHTML=LIST.length?LIST.map(g=>`<div class="sv${g.id===G.id?' cur':''}"><div><h3>${esc(g.evento||'Sin título')}</h3><p>${esc(g.cliente||'Sin cliente')}${g.fecha?' · '+esc(g.fecha.split('-').reverse().join('/')):''}</p></div><b style="font-family:'Cormorant Garamond',serif;font-size:20px;white-space:nowrap">${eur((()=>{const k=G;G=Object.assign(blank(),g);const t=total();G=k;return t})())}</b><div class="a"><button data-open="${g.id}">Abrir</button><button data-dup="${g.id}">Duplicar</button><button class="del" data-rm="${g.id}">Borrar</button></div></div>`).join(''):'<p>No hay presupuestos guardados.</p>';
+ $('scrim').hidden=false;$('drawer').hidden=false;$('dclose').focus();
+}
+const closeList=()=>{$('scrim').hidden=true;$('drawer').hidden=true};
+$('bList').onclick=openList;$('bList2').onclick=openList;$('dclose').onclick=closeList;$('scrim').onclick=closeList;
+$('dl').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open){openG(LIST.find(x=>x.id===b.dataset.open));closeList()}
+ if(b.dataset.dup){const g=JSON.parse(JSON.stringify(LIST.find(x=>x.id===b.dataset.dup)));g.id=uid();g.cliente='';g.evento=(g.evento||'')+' (copia)';openG(g);closeList()}
+ if(b.dataset.rm){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar?';return}LIST=LIST.filter(x=>x.id!==b.dataset.rm);try{localStorage.setItem('majumi-gen',JSON.stringify(LIST))}catch(x){}if(G.id===b.dataset.rm)openG(LIST[0]||blank());openList()}
+});
+$('bNew').onclick=()=>openG(blank());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeList()});
+document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{document.body.dataset.v=b.dataset.mv;document.querySelectorAll('[data-mv]').forEach(x=>x.setAttribute('aria-selected',x===b));window.scrollTo(0,0);if(b.dataset.mv==='prev')drawPreview()});
+document.body.dataset.v='form';
+
+/* ---------- Acceso ---------- */
+function start(){$('login').hidden=true;$('app').hidden=false;let cur='';try{cur=localStorage.getItem('majumi-gen-cur')}catch(e){}openG(LIST.find(x=>x.id===cur)||LIST[0]||blank())}
+let PW='';try{PW=sessionStorage.getItem('majumi-admin')||''}catch(e){}
+if(!API||PW)start();else $('login').hidden=false;
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const p=$('pw').value;if(!p)return;$('lbtn').disabled=true;$('lerr').textContent='';
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',password:p})});const j=await r.json();if(!j.ok)throw new Error(j.error);try{sessionStorage.setItem('majumi-admin',p)}catch(x){}start()}
+ catch(err){$('lerr').textContent=String(err.message)==='auth'?'Contraseña incorrecta.':'No se pudo conectar.'}finally{$('lbtn').disabled=false}});
+}
+</script>
+</body>
+</html>

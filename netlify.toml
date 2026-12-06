@@ -1,0 +1,18 @@
+# Web estática: no hay build, Netlify publica la raíz del repositorio.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/generador/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/google-apps-script/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

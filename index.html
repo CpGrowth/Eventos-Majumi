@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presupuesto de eventos · Majumi Beach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: elegante, cálido, celebración familiar. IDEA: la carta de Majumi (mármol negro + papel crema + cobre) convertida en presupuesto vivo.
+   PICTURE: portada de mármol con el logo en cobre; tarjetas-carta y fotos reales del catálogo. COLOUR: mármol #121010, crema #f4ede3, cobre #b5713f, cobre claro #d9a679.
+   TYPE: Cormorant Garamond (como la carta) + Jost. LAYOUT: una columna de secciones-carta, total fijo abajo. */
+:root{color-scheme:light;--bg:#f4ede3;--paper:#fbf7f1;--ink:#231a14;--mut:#7a6a5c;--cu:#b5713f;--cu2:#d9a679;--cu3:#8a4f27;--mar:#121010;--line:#e2d4c3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;font-weight:300;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+#qroot{position:fixed;left:-10000px;top:0;z-index:-1}
+.q-pg{width:210mm;height:297mm;position:relative;overflow:hidden;background:#f6f0e7;color:#241a14;font:300 10pt/1.5 Jost,sans-serif;margin-bottom:10mm}
+.q-pg h1,.q-pg h2,.q-pg h3,.q-serif{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.05;margin:0}
+.q-pg p{margin:0}
+.q-marble{background:radial-gradient(120% 70% at 10% 0%,rgba(255,255,255,.07),transparent 55%),radial-gradient(90% 60% at 100% 100%,rgba(181,113,63,.25),transparent 60%),linear-gradient(160deg,#1e1917,#0b0908 70%);color:#f1e7da}
+.q-veins{position:absolute;inset:0;width:100%;height:100%}
+.q-frame{position:absolute;left:9mm;top:9mm;right:9mm;bottom:9mm;border:.3mm solid rgba(217,166,121,.45)}
+.q-frame.dk{border-color:rgba(181,113,63,.35)}
+.q-cv{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;position:relative;padding:0 28mm}
+.q-cv img{width:46mm;margin-bottom:16mm}
+.q-kick{font-family:"Cormorant Garamond",serif;font-style:italic;color:#d9a679;font-size:16pt}
+.q-cv h1{font-size:40pt;font-weight:400;margin:4mm 0 3mm;color:#fff}
+.q-who{font-family:"Cormorant Garamond",serif;font-size:17pt;color:#e9dccb}
+.q-orn{display:flex;align-items:center;gap:4mm;width:70mm;margin:9mm auto;color:#d9a679;font-size:9pt}
+.q-orn:before,.q-orn:after{content:"";flex:1;height:.25mm;background:#d9a679;opacity:.6}
+.q-facts{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-top:.25mm solid rgba(217,166,121,.35);border-bottom:.25mm solid rgba(217,166,121,.35)}
+.q-facts div{padding:5mm 2mm;font-size:8pt;color:#b9a896;letter-spacing:.06em}
+.q-facts div+div{border-left:.25mm solid rgba(217,166,121,.25)}
+.q-facts b{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:17pt;letter-spacing:0;color:#fff;margin-bottom:1mm}
+.q-cvtot{margin-top:12mm}.q-cvtot span{display:block;font-size:8pt;letter-spacing:.2em;color:#d9a679}
+.q-cvtot b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:44pt;color:#fff}
+.q-foot{position:absolute;left:0;right:0;bottom:14mm;text-align:center;font-size:7.5pt;letter-spacing:.3em;color:#9c8b79}
+.q-in{position:relative;padding:20mm 20mm 24mm}
+.q-ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:9mm}
+.q-ph img{height:13mm}.q-sec{font-size:7.5pt;letter-spacing:.3em;color:#7c6b5c}
+.q-num{font-family:"Cormorant Garamond",serif;font-style:italic;color:#b5713f;font-size:15pt}
+.q-pg h2{font-size:28pt;margin:1mm 0 2mm}
+.q-lead{color:#7c6b5c;font-size:9.5pt;max-width:140mm;margin-bottom:6mm!important}
+.q-cap{font-size:7pt;letter-spacing:.22em;color:#8a4f27;font-weight:500;display:flex;align-items:center;gap:3mm;margin:6mm 0 2.5mm}
+.q-cap:after{content:"";flex:1;height:.25mm;background:#d9a679;opacity:.6}
+.q-dish{padding:2.2mm 0;border-bottom:.2mm dotted #e0d0bd}
+.q-dish b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:12.5pt;display:block;line-height:1.15}
+.q-dish i{font-style:normal;color:#7c6b5c;font-size:8.5pt;display:block}
+.q-mh{display:grid;grid-template-columns:1fr auto;align-items:end;padding:6mm 7mm;border-radius:1.2mm}
+.q-mh h3{font-size:24pt;color:#fff}
+.q-mh small{display:block;font-size:7.5pt;letter-spacing:.22em;color:#d9a679;margin-bottom:1mm}
+.q-pr{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;font-family:"Cormorant Garamond",serif;color:#d9a679;font-size:26pt;line-height:1}
+.q-pr span{font-family:Jost,sans-serif;font-size:7pt;color:#b9a896;letter-spacing:.12em}
+.q-two{display:grid;grid-template-columns:1fr 1fr;gap:9mm}
+.q-box{background:#fbf7f1;border:.25mm solid #e0d0bd;border-radius:1.2mm;padding:5mm 6mm}
+.q-drink{margin-top:5mm;padding:4mm 6mm;border-left:.6mm solid #b5713f;background:#efe4d6;font-size:8.5pt}
+.q-drink b{font-weight:500;color:#8a4f27}
+.q-kids{display:grid;grid-template-columns:auto 1fr;gap:6mm;align-items:center}
+.q-kids h3{font-size:16pt}.q-kids p{font-size:9pt;color:#7c6b5c}
+.q-kp{font-family:"Cormorant Garamond",serif;font-size:30pt;color:#8a4f27;line-height:1}
+.q-kp span{display:block;font-family:Jost,sans-serif;font-size:7.5pt;color:#7c6b5c}
+.q-pill{display:inline-block;margin-top:2mm;font-size:7.5pt;padding:1mm 3mm;border:.25mm solid #d9a679;border-radius:5mm;color:#8a4f27}
+.q-card{display:grid;grid-template-columns:68mm 1fr;gap:6mm;background:#fbf7f1;border:.25mm solid #e0d0bd;border-radius:1.2mm;overflow:hidden;margin-bottom:6mm}
+.q-card img{width:68mm;height:50mm;object-fit:cover;display:block}
+.q-ct{padding:4mm 5mm 4mm 0;display:flex;flex-direction:column}
+.q-card h3{font-size:19pt}.q-card p{color:#7c6b5c;font-size:9pt;margin-top:1.5mm!important}
+.q-rw{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;border-top:.2mm dotted #e0d0bd;padding-top:2mm;font-size:8pt;color:#7c6b5c}
+.q-rw b{font-family:"Cormorant Garamond",serif;font-size:16pt;color:#8a4f27;font-weight:600}
+.q-rw em{font-family:"Cormorant Garamond",serif;font-size:12pt;color:#b5713f}
+.q-it{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;padding:3mm 0;border-bottom:.2mm solid #e0d0bd}
+.q-it h3{font-size:15pt}.q-it p{color:#7c6b5c;font-size:8.5pt}
+.q-v{font-family:"Cormorant Garamond",serif;font-size:15pt;color:#8a4f27;font-weight:600;white-space:nowrap}
+.q-gift{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:13pt;color:#b5713f;white-space:nowrap}
+.q-brands{margin-top:4mm;background:#110f0e;color:#efe5d8;border-radius:1.2mm;padding:5mm 6mm}
+.q-bt{font-family:"Cormorant Garamond",serif;font-size:14pt;color:#fff}
+.q-g{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6mm;margin-top:2mm}
+.q-g div{padding:3mm 0;border-top:.2mm solid rgba(217,166,121,.3)}
+.q-g small{display:block;font-size:6.5pt;letter-spacing:.2em;color:#d9a679}
+.q-g span{font-family:"Cormorant Garamond",serif;font-size:12.5pt}
+.q-pg table{width:100%;border-collapse:collapse}
+.q-pg td{padding:2.6mm 0;border-bottom:.2mm solid #e0d0bd;vertical-align:top}
+.q-pg table.cmp td{padding:2mm 0}.q-pg table.cmp td:last-child{font-size:11.5pt;padding-left:3mm}.q-pg table.cmp td b{font-size:9pt}
+.q-pg td:last-child{text-align:right;white-space:nowrap;padding-left:6mm;font-family:"Cormorant Garamond",serif;font-size:13pt;font-weight:600}
+.q-pg td b{font-weight:400;font-size:10pt}.q-pg td small{display:block;color:#7c6b5c;font-size:8pt}
+.q-pg tr.z td:last-child{font-style:italic;color:#b5713f;font-size:12pt;font-weight:500}
+.q-total{margin-top:7mm;display:grid;grid-template-columns:1fr auto;align-items:center;padding:7mm 8mm;border-radius:1.2mm}
+.q-total small{display:block;font-size:7.5pt;letter-spacing:.24em;color:#d9a679}
+.q-avg{font-size:8.5pt;color:#b9a896;margin-top:1mm}
+.q-total b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:40pt;color:#fff;line-height:1}
+.q-note{margin-top:5mm!important;font-size:8pt;color:#7c6b5c}
+.q-sign{position:absolute;left:20mm;right:20mm;bottom:16mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:8pt;color:#7c6b5c;border-top:.25mm solid #e0d0bd;padding-top:4mm}
+.q-sign .q-serif{font-size:14pt;color:#241a14}
+.q-pn{position:absolute;bottom:9mm;right:20mm;font-size:7pt;letter-spacing:.2em;color:#7c6b5c}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;color:#f4ede3;background:
+radial-gradient(120% 80% at 15% 10%,rgba(255,255,255,.07),transparent 55%),
+radial-gradient(90% 60% at 90% 90%,rgba(181,113,63,.22),transparent 60%),
+repeating-linear-gradient(118deg,transparent 0 38px,rgba(255,255,255,.025) 39px 40px,transparent 41px 90px),
+linear-gradient(160deg,#1d1816,#0c0a09 70%);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cpath d='M-20 300 C120 240 180 330 320 250 S520 180 640 220' stroke='%23d9a679' stroke-opacity='.18' fill='none'/%3E%3Cpath d='M-20 120 C100 90 220 160 360 100 S540 40 640 70' stroke='%23fff' stroke-opacity='.06' fill='none'/%3E%3C/svg%3E") center/cover;pointer-events:none}
+.hgrid{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(40px,7vw,96px)}
+.hlogo{width:clamp(110px,16vw,170px);height:auto;display:block;filter:drop-shadow(0 6px 24px rgba(217,166,121,.18));animation:rise 1.4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--cu2);font-size:22px}
+.hero h1{font-size:clamp(38px,6vw,60px);margin:6px 0 14px}
+.hero p{margin:0;color:#cbbcaa;max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:26px;padding-top:20px;border-top:1px solid rgba(217,166,121,.35)}
+.facts div{font-size:14px;color:#cbbcaa}.facts b{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:26px;color:#f4ede3}
+@media(max-width:600px){.hgrid{grid-template-columns:1fr;text-align:center;justify-items:center}.facts{justify-content:center}}
+</style>
+<header class="hero">
+ <div class="wrap hgrid">
+  <img class="hlogo" src="img/logo.png" alt="Majumi">
+  <div>
+   <div class="kick">Eventos en Majumi Beach</div>
+   <h1>Haz tu propio presupuesto</h1>
+   <p>Comuniones, cumpleaños, celebraciones de empresa o reuniones familiares frente al mar. Elige el menú, los extras y la diversión que necesites: calculamos el total al momento y te lo llevas en PDF.</p>
+   <div class="facts">
+    <div><b>6 menús</b>de grupo y de cóctel</div>
+    <div><b>Extras a tu medida</b>stands, barra, photocall y animación</div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:rgba(244,237,227,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper)}
+.nav a:hover{border-color:var(--cu);color:var(--cu3)}
+section.band{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sh i{font-family:"Cormorant Garamond",serif;color:var(--cu);font-size:22px}
+.sh h2{font-size:clamp(32px,4.4vw,44px)}
+.lead{color:var(--mut);max-width:62ch;margin:0 0 24px}
+.orn{display:flex;align-items:center;gap:10px;color:var(--cu);margin:0 0 22px}.orn::before,.orn::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--cu2))}.orn::after{background:linear-gradient(90deg,var(--cu2),transparent)}
+.price{white-space:nowrap;font-family:"Cormorant Garamond",serif;font-weight:600;color:var(--cu3)}
+</style>
+<nav class="nav" aria-label="Secciones"><div class="wrap">
+ <a href="#menu">Menú adultos</a><a href="#ninos">Niños</a><a href="#stands">Stands</a><a href="#bebida">Barra y bebidas</a><a href="#foto">Photocall</a><a href="#resumen">Resumen</a>
+</div></nav>
+
+<style>
+.menus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.mc{position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:22px 22px 18px;color:var(--ink);transition:border-color .25s,box-shadow .25s,transform .25s}
+.mc:hover{transform:translateY(-2px)}
+.mc[aria-pressed=true]{border-color:var(--cu);box-shadow:0 0 0 1px var(--cu),0 14px 30px -18px rgba(138,79,39,.6)}
+.mc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mc .tag{font-size:13px;color:var(--mut)}
+.mc h3{font-size:30px;margin:2px 0 0}
+.mc .price{font-size:34px;line-height:1}
+.mc .price small{display:block;font-family:Jost;font-weight:300;font-size:12px;color:var(--mut);text-align:right}
+.mc ol{list-style:none;margin:14px 0 0;padding:0;font-size:14.5px}
+.mc li{padding:7px 0;border-top:1px dotted var(--line)}
+.mc li b{display:block;font-weight:500;font-size:12.5px;color:var(--cu3);letter-spacing:.04em}
+.mc .chk{position:absolute;top:-11px;right:16px;background:var(--cu);color:#fff;font-size:12px;padding:3px 10px;border-radius:99px;opacity:0;transition:opacity .2s}
+.mc[aria-pressed=true] .chk{opacity:1}
+.drink{margin-top:18px;padding:14px 18px;background:var(--mar);color:#e8dccd;border-radius:4px;font-size:14px}
+.drink b{color:var(--cu2);font-weight:500}
+.paxrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:var(--paper)}
+.step button{width:44px;height:44px;border:0;background:none;color:var(--cu3);font-size:22px;border-radius:99px}
+.step button:hover{background:#efe3d4}
+.step output{min-width:44px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.lbl{font-size:14px;color:var(--mut)}
+</style>
+<main>
+<section class="band" id="menu"><div class="wrap">
+ <div class="sh"><i>I</i><h2>Menú para adultos</h2></div>
+ <p class="lead">Seis propuestas de nuestra carta de grupos. Toca la que prefieras e indica cuántos adultos seréis; en los menús con principal a elegir, cada invitado escoge el suyo.</p>
+ <div class="menus" id="menus"></div>
+ <div class="drink"><b>Bebida incluida en todos los menús:</b> una botella de vino por cada 4 personas (tinto, blanco, rosado, generoso o espumoso) y refrescos, agua, cerveza y tinto de verano ilimitados del primer plato al postre. Menú 4 con Tomás Postigo 3er Año, Mauro Godello o Miraval.</div>
+ <div class="paxrow"><span class="lbl">Comensales adultos</span><span class="step" data-k="adults"></span></div>
+</div></section>
+
+<style>
+.kids{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:stretch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:22px}
+.kidshow{background:linear-gradient(135deg,#2a1f19,#120e0c);color:#efe5d8;position:relative;overflow:hidden}
+.kidshow h3{font-size:32px;color:#fff}
+.kidshow .price{color:var(--cu2);font-size:40px}
+.kidshow p{color:#cbbcaa;font-size:14.5px}
+.pend{display:inline-block;margin-top:6px;font-size:13px;padding:4px 10px;border:1px solid var(--cu2);color:var(--cu2);border-radius:99px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0;padding-top:0}
+.kidopts{display:flex;flex-direction:column;justify-content:space-between}.kidopts .opt{padding:18px 0}.kidopts .opt:first-child{padding-top:0}.kidopts .opt:last-child{padding-bottom:0}
+.tel{display:inline-flex;align-items:center;gap:10px;margin-top:10px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--mar);color:#f4ede3;text-decoration:none;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.tel span{color:var(--cu2);font-family:"Cormorant Garamond",serif;font-style:italic;font-size:18px}.tel:hover{background:var(--cu3)}
+.chip{display:inline-block;margin-top:8px;font-size:12.5px;padding:3px 10px;border-radius:99px;background:#f1e6d8;color:var(--cu3)}
+.opt .price{font-size:20px}
+.opt h3{font-size:24px}
+.opt p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.tg{flex:none;width:56px;height:32px;border-radius:99px;border:1px solid var(--line);background:#e9ddcf;position:relative;transition:background .25s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s}
+.tg[aria-pressed=true]{background:var(--cu)}.tg[aria-pressed=true]::after{transform:translateX(24px)}
+.sub{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 28px;margin:4px 0 18px;transition:opacity .25s}
+.fld{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.fld .lbl{font-size:13px}
+@media(max-width:400px){.sub{grid-template-columns:1fr 1fr;gap:12px}.sub .step button{width:40px}.sub .step output{min-width:32px}}
+.tray{list-style:none;margin:4px 0 14px;padding:0;font-size:15px}.tray li{padding:9px 0;border-top:1px solid rgba(217,166,121,.25);color:#efe5d8}.tray b{display:block;font-weight:500;font-size:12.5px;color:var(--cu2);letter-spacing:.04em}
+@media(max-width:760px){.kids{grid-template-columns:1fr}}
+</style>
+<section class="band" id="ninos"><div class="wrap">
+ <div class="sh"><i>II</i><h2>Los peques</h2></div>
+ <p class="lead">Si vienen niños, les preparamos su propio menú y animación para que disfruten mientras los mayores comen. Si no hay peques, deja el contador a cero.</p>
+ <div class="kids">
+  <div class="card kidshow">
+   <h3>Menú infantil</h3>
+   <div class="price">25 € <span style="font-size:18px;font-family:Jost;font-weight:300">por niño</span></div>
+   <p>Una bandeja individual para cada niño, a precio cerrado:</p>
+   <ul class="tray"><li><b>A elegir</b>Fingers de rosada o de pollo casero</li><li><b>Acompañamiento</b>Patatas fritas naturales y 3 croquetas de jamón y queso</li><li><b>Bebida</b>Incluida durante la comida</li></ul>
+   <span class="pend">Cada niño elige rosada o pollo; lo confirmamos contigo</span>
+   <div class="paxrow"><span class="lbl" style="color:#cbbcaa">Niños</span><span class="step" data-k="kids" style="background:#1d1714;border-color:#4a3527"></span></div>
+  </div>
+  <div class="card kidopts">
+   <div class="opt"><div><h3>Animación infantil</h3><p>65 € por hora y monitor</p></div><button class="tg" data-t="anim" aria-label="Animación infantil"></button></div>
+   <div class="sub" id="animsub"><div class="fld"><span class="lbl">Monitores</span><span class="step" data-k="mon"></span></div><div class="fld"><span class="lbl">Horas</span><span class="step" data-k="animh"></span></div></div>
+   <div class="opt"><div><h3>Show de magia</h3><p>Espectáculo para toda la familia · 350 €</p></div><button class="tg" data-t="magia" aria-label="Show de magia"></button></div>
+   <div class="opt"><div><h3>Mesa de chuches</h3><p>Si quieres mesa dulce, te ponemos en contacto con nuestra proveedora de confianza. Ella te prepara la propuesta y la sumamos a tu evento.</p><span class="chip">Presupuesto aparte</span></div><button class="tg" data-t="chuches" aria-label="Mesa de chuches"></button></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.stands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.st{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:0;overflow:hidden;color:var(--ink);transition:border-color .25s,box-shadow .25s}
+.st[aria-pressed=true]{border-color:var(--cu);box-shadow:0 0 0 1px var(--cu)}
+.st .im{position:relative;aspect-ratio:4/3;overflow:hidden;background:#1a1412}
+.st img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+.st:hover img{transform:scale(1.04)}
+.st .im::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(transparent,rgba(12,10,9,.55))}
+.st .badge{position:absolute;z-index:1;top:12px;left:12px;background:rgba(251,247,241,.92);color:var(--cu3);font-size:12.5px;padding:4px 10px;border-radius:99px;opacity:0;transform:translateY(-4px);transition:.25s}
+.st[aria-pressed=true] .badge{opacity:1;transform:none}
+.st>div:last-child{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;width:100%}
+.st ul{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:var(--mut)}
+.st .srow{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:16px;border-top:1px dotted var(--line)}.st .srow .price{font-size:28px}.st p{margin-bottom:14px!important}
+.st h3{font-size:26px}.st p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.st .add{display:inline-block;margin-top:10px;font-size:13px;color:var(--cu3)}
+.st[aria-pressed=true] .add::before{content:"✓ "}
+@media(max-width:900px){.stands{grid-template-columns:1fr 1fr}}@media(max-width:600px){.stands{grid-template-columns:1fr}}
+</style>
+<section class="band" id="stands"><div class="wrap">
+ <div class="sh"><i>III</i><h2>Stands gastronómicos</h2></div>
+ <p class="lead">Montados en nuestras cabañas frente al mar, ideales para el aperitivo de bienvenida. Fotos reales de stands de Majumi.</p>
+ <div class="stands" id="standl"></div>
+</div></section>
+
+<style>
+.bar{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.calc{font-size:14px;color:var(--mut);margin-top:12px;padding:12px 14px;background:#f1e6d8;border-radius:4px}
+.calc b{color:var(--ink);font-weight:500}
+.big{font-family:"Cormorant Garamond",serif;font-size:44px;color:var(--cu3);line-height:1;white-space:nowrap}
+.marcas{margin-top:20px;background:var(--mar);color:#efe5d8;border-radius:4px;padding:22px 24px}
+.marcas h3{font-size:28px;color:#fff}.marcas>p{margin:4px 0 14px;color:#a8998a;font-size:14px}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:0 28px}
+.mg div{padding:10px 0;border-top:1px solid rgba(217,166,121,.25)}
+.mg b{display:block;font-weight:500;font-size:12.5px;letter-spacing:.04em;color:var(--cu2)}
+.mg span{font-family:"Cormorant Garamond",serif;font-size:20px;color:#f4ede3}
+@media(max-width:760px){.bar{grid-template-columns:1fr}}
+</style>
+<section class="band" id="bebida"><div class="wrap">
+ <div class="sh"><i>IV</i><h2>Barra libre y tickets</h2></div>
+ <p class="lead">Para la sobremesa y la fiesta. Puedes combinar barra libre por horas con tickets sueltos.</p>
+ <div class="bar">
+  <div class="card">
+   <div class="opt"><div><h3>Barra libre</h3><p>10 € por persona + 450 € por hora</p></div><button class="tg" data-t="barra" aria-label="Barra libre"></button></div>
+   <div class="sub"><div class="fld"><span class="lbl">Horas</span><span class="step" data-k="barh"></span></div><div class="fld"><span class="lbl">Personas</span><span class="step" data-k="barpax"></span></div></div>
+   <div class="calc" id="barcalc"></div>
+  </div>
+  <div class="card">
+   <div class="opt"><div><h3>Tickets de bebida</h3><p>10 € por ticket, una copa con cualquiera de las marcas de la barra</p></div></div>
+   <div class="sub" style="margin-top:16px"><div class="fld"><span class="lbl">Tickets</span><span class="step" data-k="tix"></span></div></div>
+   <div class="calc" id="tixcalc"></div>
+  </div>
+ </div>
+  <div class="marcas">
+   <h3>Marcas de la barra</h3>
+   <p>Valen para la barra libre y para los tickets.</p>
+   <div class="mg">
+    <div><b>Ron</b><span>Barceló · Legendario</span></div>
+    <div><b>Whisky</b><span>Ballantine's · DYC 8 años</span></div>
+    <div><b>Vodka</b><span>Absolut · AU</span></div>
+    <div><b>Ginebra</b><span>Beefeater · Larios</span></div>
+    <div><b>Ginebra de sabor</b><span>Puerto de Indias fresa · Puerto de Indias melón</span></div>
+    <div><b>Sin alcohol</b><span>Tanqueray 0,0 · licor de manzana 0,0</span></div>
+   </div>
+  </div>
+</div></section>
+
+<style>
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.ph{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:0;overflow:hidden;color:var(--ink);transition:border-color .25s,box-shadow .25s,transform .25s}
+.ph:hover{transform:translateY(-2px)}
+.ph[aria-pressed=true]{border-color:var(--cu);box-shadow:0 0 0 1px var(--cu),0 14px 30px -18px rgba(138,79,39,.6)}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ph .in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ph h3{font-size:25px}
+.ph .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:auto}
+.ph .price{font-size:26px}
+.ph ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--mut)}
+.ph .add{font-size:13px;color:var(--cu3)}
+.ph[aria-pressed=true] .add::before{content:"✓ "}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font-size:13px;padding:6px 10px;min-height:36px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--cu);border-color:var(--cu);color:#fff}
+.combo{margin:0 0 18px;padding:12px 16px;border-left:2px solid var(--cu);background:var(--paper);font-size:14.5px}
+.bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.bg{position:relative;border:0;padding:0;border-radius:4px;overflow:hidden;background:#000;aspect-ratio:3/4}
+.bg img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:opacity .3s,transform .6s}
+.bg:hover img{opacity:1;transform:scale(1.03)}
+.bg span{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;color:#fff;font-family:"Cormorant Garamond",serif;font-size:20px;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:left}
+.bg[aria-pressed=true]{outline:2px solid var(--cu);outline-offset:3px}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<section class="band" id="foto"><div class="wrap">
+ <div class="sh"><i>V</i><h2>Photocall y animación</h2></div>
+ <p class="lead">Con nuestro partner Photoqueen Málaga. Fotos reales de su catálogo; todos los servicios de fotomatón son de 3 horas.</p>
+ <p class="combo" id="combo">Fotomatón premium + Plataforma 360 juntos: <span class="price">950 €</span> en lugar de 1.050 €. Se aplica solo al elegir los dos.</p>
+ <div class="fgrid" id="photo"></div>
+ <h3 style="font-size:30px;margin-top:40px">Estilo del photocall</h3>
+ <p class="lead" style="margin:6px 0 0">Elige el fondo que más te guste para las fotos. Hay más opciones: triángulo o hexágono de madera, vintage, jardín verde, neones (Love, Hoy se lía, Sonríe Vive Sueña…) y sofás Chester o concha.</p>
+ <div class="bgs" id="bgs"></div>
+ <p class="small" style="margin-top:10px">El fondo se concreta con Photoqueen al cerrar el servicio.</p>
+</div></section>
+
+<style>
+.gifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gift{background:var(--mar);color:#efe5d8;border-radius:4px;padding:24px;position:relative;overflow:hidden}
+.gift::before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border:1px solid rgba(217,166,121,.3);border-radius:50%}
+.gift h3{font-size:30px;color:#fff}.gift p{color:#cbbcaa;margin:6px 0 0;font-size:14.5px}
+.gift .price{color:var(--cu2);font-size:22px;font-style:italic}
+@media(max-width:600px){.gifts{grid-template-columns:1fr}}
+</style>
+
+
+<style>
+.sum{background:linear-gradient(160deg,#1d1816,#0c0a09 70%);color:#efe5d8;border-bottom:0}
+.sum h2{color:#fff}
+.sumg{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+.lines{width:100%;border-collapse:collapse;font-size:15px}
+.lines td{padding:11px 0;border-bottom:1px solid rgba(217,166,121,.2);vertical-align:top}
+.lines td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:12px}
+.lines small{display:block;color:#a8998a;font-size:13px}
+.lines .z td:last-child{color:var(--cu2);font-style:italic;font-family:"Cormorant Garamond",serif;font-size:18px}
+.tot{position:sticky;top:80px;border:1px solid rgba(217,166,121,.4);border-radius:4px;padding:26px;text-align:center}
+.tot .tlogo{width:60px;height:auto;display:block;margin:0 auto}
+.tot .n{font-family:"Cormorant Garamond",serif;font-size:clamp(44px,7vw,64px);color:#fff;line-height:1;margin:10px 0 4px;white-space:nowrap}
+.tot p{color:#a8998a;font-size:13.5px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.bt:disabled{opacity:.7;cursor:wait}
+.bt{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--cu2);background:var(--cu);color:#fff}
+.bt.o{background:transparent;color:var(--cu2)}
+.ct{margin-top:26px;font-size:14px;color:#a8998a;text-align:center}
+@media(max-width:760px){.sumg{grid-template-columns:1fr}.tot{position:static}}
+.sumg[hidden],.dform[hidden]{display:none}
+.dform{max-width:720px;border:1px solid rgba(217,166,121,.4);border-radius:4px;padding:clamp(20px,4vw,34px)}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#cbbcaa}.f em{font-style:normal;color:#8d7d6d}
+.f.full{grid-column:1/-1}
+.f textarea{font:16px/1.5 Jost,sans-serif;padding:12px 14px;border-radius:4px;border:1px solid #4a3527;background:#1d1714;color:#f4ede3;resize:vertical}.f textarea:focus{outline:2px solid var(--cu2);outline-offset:1px}
+.f input{font:16px Jost,sans-serif;min-height:48px;padding:0 14px;border-radius:4px;border:1px solid #4a3527;background:#1d1714;color:#f4ede3;color-scheme:dark}
+.f input::placeholder{color:#7d6d5e}
+.f input:focus{outline:2px solid var(--cu2);outline-offset:1px;border-color:var(--cu2)}
+.f input[aria-invalid=true]{border-color:#d9776a}
+.ferr{color:#e9a297;font-size:14px;min-height:1.2em;margin:12px 0 4px}
+.bt.big{min-height:52px;padding:0 28px;font-size:16px}
+.fnote{font-size:13px;color:#8d7d6d;margin:12px 0 0}
+.who{color:#cbbcaa!important;font-size:14px!important}
+.lnk{margin-top:12px;background:none;border:0;color:var(--cu2);text-decoration:underline;font-size:14px;min-height:44px}
+@media(max-width:600px){.fgrid2{grid-template-columns:1fr}}
+</style>
+<section class="band sum" id="resumen"><div class="wrap">
+ <div class="sh"><i style="color:var(--cu2)">VI</i><h2>Tu presupuesto</h2></div>
+ <p class="lead" style="color:#a8998a" id="sumlead">Déjanos tus datos y te mostramos el presupuesto completo, listo para descargar en PDF.</p>
+ <form class="dform" id="dform" novalidate>
+  <div class="fgrid2">
+   <label class="f"><span>Nombre y apellidos</span><input id="f-nombre" name="nombre" autocomplete="name" required placeholder="Tu nombre"></label>
+   <label class="f"><span>Teléfono</span><input id="f-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required placeholder="600 000 000"></label>
+   <label class="f"><span>Título del evento</span><input id="f-evento" name="evento" required placeholder="Ej.: Comunión de Lucía" list="evlist"></label>
+   <label class="f"><span>Fecha del evento</span><input id="f-fecha" name="fecha" type="date" required></label>
+   <label class="f full"><span>¿Algo que debamos saber? <em>(opcional)</em></span><textarea id="f-com" name="comentario" rows="3" placeholder="Horario, alergias, dudas…"></textarea></label>
+  </div>
+  <datalist id="evlist"><option value="Primera Comunión"><option value="Bautizo"><option value="Cumpleaños"><option value="Cena de empresa"><option value="Reunión familiar"><option value="Despedida"></datalist>
+  <p class="ferr" id="ferr" aria-live="polite"></p>
+  <button class="bt big" type="submit">Ver mi presupuesto</button>
+  <p class="fnote">Al ver tu presupuesto nos llega una copia para reservarte la fecha provisionalmente y llamarte. Usamos tus datos solo para eso.</p>
+ </form>
+ <div class="sumg" id="sumg" hidden>
+  <table class="lines"><tbody id="lines"></tbody></table>
+  <div class="tot">
+   <img class="tlogo" src="img/logo.png" alt="Majumi">
+   <div style="font-size:14px;color:#cbbcaa">Total estimado</div>
+   <div class="n" id="total">0 €</div>
+   <p id="pp"></p>
+   <p>Menús con IVA incluido.</p>
+   <p class="who" id="who"></p>
+   <div class="btns"><button class="bt" id="pdf">Descargar PDF</button><button class="bt o" id="reset">Restablecer</button></div>
+   <button class="lnk" id="edit" type="button">Cambiar mis datos</button>
+   <p id="copied" aria-live="polite"></p>
+  </div>
+ </div>
+ <p class="ct">Majumi Beach · majumibeach.com · Presupuesto orientativo, sujeto a confirmación final por nuestra parte.</p>
+
+</div></section>
+</main>
+
+<style>
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(18,16,16,.96);color:#efe5d8;border-top:1px solid rgba(217,166,121,.4);transform:translateY(0);transition:transform .3s}
+.fb.hide{transform:translateY(110%)}
+.fb .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px}
+.fb .n{font-family:"Cormorant Garamond",serif;font-size:30px;color:#fff;white-space:nowrap}
+.fb small{display:block;color:#a8998a;font-size:12.5px}
+.fb a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:99px;background:var(--cu);color:#fff;text-decoration:none;font-size:14px;white-space:nowrap}
+</style>
+<script src="config.js"></script>
+<div class="fb" id="fb"><div class="wrap"><div><small id="fbsub">Tu selección</small><span class="n" id="fbt"></span></div><a href="#resumen" id="fba">Ver mi presupuesto</a></div></div>
+
+<script>
+{
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const MENUS=[
+ {id:'m1',name:'Menú 1',tag:'Menú de grupo',p:60,secs:[['Para compartir · cada 4','Tabla de quesos Majumi, croquetas de jamón y queso payoyo, ensaladilla rusa con langostinos, Playboy Roll'],['Principal a elegir','Lubina a la plancha con mantequilla de tomate y lima · Solomillo de cerdo al turnedó con parmentier trufada'],['Postre','Postres variados']]},
+ {id:'m2',name:'Menú 2',tag:'Menú de grupo',p:75,secs:[['Entrantes · cada 4','Tabla de embutidos Majumi, ceviche de pulpo y gamba, Majumi Vieira Roll, pulpo frito con guacamole, mejillones al estilo thai'],['Principal a elegir','Lomo de corvina con crema de marisco · Carrillada de ternera al PX con puré de castañas'],['Postre','Tarta de pistacho']]},
+ {id:'m3',name:'Menú 3',tag:'Menú de grupo',p:85,secs:[['Para compartir · cada 4','Tabla de quesos Majumi, ensalada de hojaldre y queso de cabra, tataki de salmón, Playboy Roll, lubina a la plancha, risotto de pulpo y langostino, entrecot de lomo bajo 400 g'],['Postre','Postres variados']]},
+ {id:'m4',name:'Menú 4',tag:'Menú de grupo',p:100,secs:[['Entrantes · cada 4','Tabla de embutidos Majumi, revuelto de carabinero, cangrejo y setas, tataki de atún con ajoblanco, nigiri steak tartar, vieiras gratinadas con mayo de ostra'],['Principal a elegir','Suprema de rodaballo con crema de erizo · Solomillo de ternera Rossini'],['Postre','Muerte por chocolate']]},
+ {id:'c1',name:'Canapés Estándar',tag:'Menú cóctel',p:70,secs:[['Canapés','Mini ensaladilla, mini guacamole, mini tartar de salmón, salmorejo con jamón y huevo, croquetas de payoyo, brocheta de langostino con mayo wasabi, churrasco de pollo, mini burgers, gambas al ajillo, risotto de presa ibérica'],['Dulce','Brownies y brocheta de frutas']]},
+ {id:'c2',name:'Canapés Premium',tag:'Menú cóctel',p:80,secs:[['Canapés','Mini guacamole, zamburiñas gratinadas con mayo de ostra, volován de tartar de salmón, croquetas de pulpo y gambas, brocheta de langostino con mayo wasabi, mini burgers, churrasco de pollo, carpaccio de pulpo a la gallega'],['Dulce','Brocheta de fruta y brownies']]}
+];
+const STANDS=[
+ {id:'sushi',name:'Stand de sushi',p:450,d:'Nuestra cocina nikkei servida al momento en tablas de bambú, con flores y hojas frescas.'},
+ {id:'quesos',name:'Stand de quesos',p:500,d:'Una mesa de quesos con jamón ibérico al corte, fruta y panes artesanos para picar sin prisa.'},
+ {id:'fritura',name:'Fritura malagueña',p:550,d:'El sabor de Málaga recién frito, servido en cestas de mimbre con limón y salsas caseras.'}
+];
+const PH=[
+ {id:'premium',name:'Fotomatón premium',img:'premium',p:550,li:['Impresión inmediata y copias ilimitadas','2 azafat@s, álbum de firmas y atrezzo','Pendrive con todas las fotos']},
+ {id:'fotomaton',name:'Fotomatón',img:'fotomaton',p:450,li:['2 copias por foto y vídeo-mensajes','1 azafat@, álbum de firmas y atrezzo','Pendrive con fotos y vídeos']},
+ {id:'p360',name:'Plataforma 360',img:'p360',p:500,li:['Vídeos ilimitados y personalizados','Máquina de pompas y luces','Descarga inmediata por QR']},
+ {id:'glitter',name:'Glitter Bar',img:'glitter',var:[['Sin maquilladora',190],['Con maquilladora',240]],li:['Glitter, gemas y maquillaje neón','Tatuajes temporales de neón','Incluye photocall con neón']},
+ {id:'horaloca',name:'Hora loca',img:'horaloca',var:[['2 animadores',850],['3 animadores',990]],li:['1 hora con animadores disfrazados','Palos y globos LED, accesorios','Bengalas de fuego frío']},
+ {id:'love',name:'Letras LOVE',img:'love',p:100,li:['Letras gigantes iluminadas','Perfectas para la foto en familia']},
+ {id:'audio',name:'Teléfono audiolibro',img:'audio',p:50,li:['Teléfono vintage para dejar mensajes de voz']},
+ {id:'video',name:'Teléfono videolibro',img:'video',p:90,li:['Teléfono vintage para dejar mensajes en vídeo']}
+];
+const BGS=[['rosas','Jardín de rosas'],['neon','Neón y sofá concha'],['chester','Jardín verde y Chester']];
+const LIM={adults:[1,300],kids:[0,100],mon:[1,8],animh:[1,8],barh:[1,6],barpax:[1,300],tix:[0,1000]};
+const S={menu:'m1',adults:40,kids:0,anim:false,mon:2,animh:3,magia:false,chuches:false,stands:{},barra:false,barh:1,barpax:40,tix:0,ph:{},vari:{glitter:0,horaloca:0},bg:null};
+const def=JSON.stringify(S);
+try{const s=localStorage.getItem('majumi-presupuesto');if(s)Object.assign(S,JSON.parse(s))}catch(e){}
+const $=id=>document.getElementById(id);
+
+$('menus').innerHTML=MENUS.map(m=>`<button class="mc" data-m="${m.id}"><span class="chk">Elegido</span><div class="top"><div><div class="tag">${m.tag}</div><h3>${m.name}</h3></div><div class="price">${m.p} €<small>por persona</small></div></div><ol>${m.secs.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('')}</ol></button>`).join('');
+$('standl').innerHTML=STANDS.map(s=>`<button class="st" data-s="${s.id}"><div class="im"><span class="badge">Añadido</span><img src="img/st_${s.id}.jpg" alt="${s.name} en Majumi Beach" loading="lazy"></div><div><h3>${s.name}</h3><p>${s.d}</p><div class="srow"><span class="add">Añadir</span><span class="price">${s.p} €</span></div></div></button>`).join('');
+$('photo').innerHTML=PH.map(p=>`<div class="ph" data-p="${p.id}" role="button" tabindex="0"><img src="img/${p.img}.jpg" alt="${p.name}" loading="lazy"><div class="in"><h3>${p.name}</h3><ul>${p.li.map(l=>`<li>${l}</li>`).join('')}</ul>${p.var?`<div class="seg">${p.var.map((v,i)=>`<button data-v="${p.id}:${i}">${v[0]} · ${v[1]} €</button>`).join('')}</div>`:''}<div class="row"><span class="add">Añadir</span><span class="price" data-pp="${p.id}"></span></div></div></div>`).join('');
+$('bgs').innerHTML=BGS.map(b=>`<button class="bg" data-b="${b[0]}"><img src="img/${b[0]}.jpg" alt="${b[1]}" loading="lazy"><span>${b[1]}</span></button>`).join('');
+document.querySelectorAll('.step').forEach(el=>{const k=el.dataset.k;el.innerHTML=`<button aria-label="Menos" data-d="-1">−</button><output id="o-${k}"></output><button aria-label="Más" data-d="1">+</button>`;
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const st=k==='tix'?5:1,old=S[k];S[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],S[k]+st*+b.dataset.d));if(k==='adults'&&S.barpax===old)S.barpax=S[k];render()})});
+
+function phPrice(id){const p=PH.find(x=>x.id===id);return p.var?p.var[S.vari[id]][1]:p.p}
+function calc(){
+ const L=[];const m=MENUS.find(x=>x.id===S.menu);
+ L.push([`${m.name} adultos`,`${S.adults} × ${m.p} €`,S.adults*m.p]);
+ if(S.kids)L.push(['Menú infantil',`${S.kids} × 25 € · bandeja con fingers de rosada o pollo, patatas, 3 croquetas y bebida`,S.kids*25]);
+ if(S.anim)L.push(['Animación infantil',`${S.mon} monitor${S.mon>1?'es':''} × ${S.animh} h × 65 €`,S.mon*S.animh*65]);
+ if(S.magia)L.push(['Show de magia','',350]);
+ STANDS.filter(s=>S.stands[s.id]).forEach(s=>L.push([s.name,'',s.p]));
+ if(S.barra)L.push(['Barra libre',`${S.barpax} pax × 10 € + ${S.barh} h × 450 €`,S.barpax*10+S.barh*450]);
+ if(S.tix)L.push(['Tickets de bebida',`${S.tix} × 10 €`,S.tix*10]);
+ const combo=S.ph.premium&&S.ph.p360;
+ if(combo)L.push(['Fotomatón premium + Plataforma 360','Pack combinado',950]);
+ PH.filter(p=>S.ph[p.id]&&!(combo&&(p.id==='premium'||p.id==='p360'))).forEach(p=>L.push([p.name,p.var?p.var[S.vari[p.id]][0]:'',phPrice(p.id)]));
+ if(S.bg)L.push(['Estilo de photocall',BGS.find(b=>b[0]===S.bg)[1],null,'Con Photoqueen']);
+  if(S.chuches)L.push(['Mesa de chuches','Con nuestra proveedora',null,'Presupuesto aparte']);
+ return L;
+}
+let C=null;try{C=JSON.parse(localStorage.getItem('majumi-cliente'))}catch(e){}
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function fdate(v,long){const[y,m,d]=v.split('-').map(Number);const dt=new Date(y,m-1,d);return long?`${DIA[dt.getDay()]} ${d} de ${MES[m-1]} de ${y}`:{dm:`${d} de ${MES[m-1]}`,wy:`${DIA[dt.getDay()].toUpperCase()} · ${y}`}}
+let LID='';try{LID=localStorage.getItem('majumi-lead-id')||''}catch(e){}
+if(!LID){LID=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('majumi-lead-id',LID)}catch(e){}}
+let sendT=null,lastSent='';
+function sendLead(pdf){
+ if(!C||!window.MAJUMI_API)return;
+ const L=calc(),T=L.reduce((a,l)=>a+(l[2]||0),0);
+ const lead={id:LID,nombre:C.nombre,telefono:C.tel,evento:C.evento,fecha:C.fecha,comentario:C.com||'',adultos:S.adults,ninos:S.kids,total:T,
+  detalle:L.map(l=>`${l[0]}${l[1]?' ('+l[1]+')':''}: ${l[2]?eur(l[2]):(l[3]||'a consultar')}`).join('\n'),seleccion:JSON.stringify(S),pdf:!!pdf};
+ const body=JSON.stringify({action:'lead',lead});if(body===lastSent&&!pdf)return;lastSent=body;
+ fetch(window.MAJUMI_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{lastSent=''});
+}
+function render(){
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.menu));
+ document.querySelectorAll('[data-s]').forEach(b=>{b.setAttribute('aria-pressed',!!S.stands[b.dataset.s]);b.querySelector('.add').textContent=S.stands[b.dataset.s]?'Añadido':'Añadir'});
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.t]));
+ document.querySelectorAll('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',!!S.ph[b.dataset.p]);b.querySelector('.add').textContent=S.ph[b.dataset.p]?'Añadido':'Añadir'});
+ document.querySelectorAll('[data-v]').forEach(b=>{const[id,i]=b.dataset.v.split(':');b.setAttribute('aria-pressed',!!S.ph[id]&&S.vari[id]==+i)});
+ document.querySelectorAll('[data-pp]').forEach(e=>e.textContent=eur(phPrice(e.dataset.pp)));
+ document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',S.bg===b.dataset.b));
+ for(const k in LIM){const o=$('o-'+k);if(o)o.textContent=S[k]}
+ $('animsub').style.opacity=S.anim?1:.45;
+ $('barcalc').innerHTML=`${S.barpax} personas × 10 € = ${eur(S.barpax*10)} + ${S.barh} h × 450 € = ${eur(S.barh*450)}<br><b>Barra libre: ${eur(S.barpax*10+S.barh*450)}</b>${S.barra?'':' · sin añadir'}`;
+ $('tixcalc').innerHTML=`${S.tix} tickets × 10 € = <b>${eur(S.tix*10)}</b>`;
+ $('combo').style.borderColor=S.ph.premium&&S.ph.p360?'#3b7a4a':'';
+ const L=calc();const T=L.reduce((a,l)=>a+(l[2]||0),0);
+ $('lines').innerHTML=L.map(l=>`<tr class="${l[2]?'':'z'}"><td>${l[0]}${l[1]?`<small>${l[1]}</small>`:''}</td><td>${l[2]?eur(l[2]):(l[3]||'A consultar')}</td></tr>`).join('');
+ $('total').textContent=eur(T);
+ const nOpt=L.filter(l=>l[2]>0).length;
+ $('fbsub').textContent=C?'Total estimado':'Tu selección';$('fbt').textContent=C?eur(T):`${nOpt} ${nOpt===1?'partida':'partidas'}`;$('fba').textContent=C?'Ver resumen':'Ver mi presupuesto';
+ $('dform').hidden=!!C;$('sumg').hidden=!C;$('sumlead').textContent=C?'Resumen de todo lo elegido. Puedes volver arriba y cambiar lo que quieras: el total se actualiza al momento.':'Déjanos tus datos y te mostramos el presupuesto completo, listo para descargar en PDF.';
+ if(C)$('who').textContent=`${C.evento} · ${C.nombre} · ${C.tel}${C.fecha?' · '+fdate(C.fecha,1):''}`;
+ const pax=S.adults+S.kids;$('pp').textContent=`${pax} invitados · ${eur(Math.round(T/pax))} de media por invitado`;
+ try{localStorage.setItem('majumi-presupuesto',JSON.stringify(S))}catch(e){}
+ if(C){clearTimeout(sendT);sendT=setTimeout(()=>sendLead(false),2500)}
+}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-v]');if(v){const[id,i]=v.dataset.v.split(':');S.vari[id]=+i;S.ph[id]=true;render();return}
+ const m=e.target.closest('[data-m]');if(m){S.menu=m.dataset.m;render();return}
+ const s=e.target.closest('[data-s]');if(s){S.stands[s.dataset.s]=!S.stands[s.dataset.s];render();return}
+ const t=e.target.closest('[data-t]');if(t){S[t.dataset.t]=!S[t.dataset.t];render();return}
+ const p=e.target.closest('[data-p]');if(p){S.ph[p.dataset.p]=!S.ph[p.dataset.p];render();return}
+ const b=e.target.closest('[data-b]');if(b){S.bg=S.bg===b.dataset.b?null:b.dataset.b;render();return}
+});
+document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('.ph[data-p]');if(p&&(e.key==='Enter'||e.key===' ')&&e.target===p){e.preventDefault();p.click()}});
+$('reset').onclick=()=>{Object.assign(S,JSON.parse(def));render()};
+// ---------- PDF ----------
+const DISH={
+ m1:[['Platos fríos para compartir · cada 4',[['Tabla de quesos Majumi'],['Croquetas de jamón y queso payoyo'],['Ensaladilla rusa con langostinos','Con marisco y el toque del chef'],['Playboy Roll','Uramaki de aguacate y langostino panko, con tartar de atún, spicy mayo y teriyaki']]],['Principal a elegir · uno por persona',[['Lubina a la plancha','Con mantequilla de tomate y lima y arroz thai'],['Solomillo de cerdo al turnedó','Con parmentier trufada y demi-glace']]],['Postre',[['Postres variados']]]],
+ m2:[['Entrantes para compartir · cada 4',[['Tabla de embutidos Majumi'],['Ceviche de pulpo y gamba'],['Majumi Vieira Roll','Uramaki de langostino panko y aguacate, con tartar de vieiras y chile'],['Pulpo frito con guacamole Majumi'],['Mejillones al estilo thai']]],['Principal · elección individual',[['Lomo de corvina','Crema de marisco, puré de coliflor tostada y salicornia'],['Carrillada de ternera al PX','Puré de castañas y patata, y setas salteadas']]],['Postre',[['Tarta de pistacho']]]],
+ m3:[['Para compartir · cada 4',[['Tabla de quesos Majumi'],['Ensalada de hojaldre y queso de cabra'],['Tataki de salmón','Con crema de aguacate y gel de maracuyá'],['Playboy Roll','Uramaki de aguacate y langostino panko, con tartar de atún, spicy mayo y teriyaki']]],['Para compartir · segundos',[['Lubina a la plancha','Con mantequilla de tomate y lima y arroz thai'],['Risotto de pulpo y langostino'],['Entrecot de lomo bajo','400 g']]],['Postre',[['Postres variados']]]],
+ m4:[['Entrantes para compartir · cada 4',[['Tabla de embutidos Majumi'],['Revuelto de carabinero, cangrejo y setas'],['Tataki de atún con ajoblanco','Una fusión entre Japón y Málaga'],['Nigiri steak tartar'],['Vieiras gratinadas con mayo de ostra']]],['Principal · elección individual',[['Suprema de rodaballo asada','Con crema ligera de erizo de mar y trigueros'],['Solomillo de ternera Rossini']]],['Postre',[['Muerte por chocolate','Tarta de chocolate con frosting de Nutella']]]],
+ c1:[['Canapés',[['Mini ensaladilla rusa'],['Mini guacamole'],['Mini tartar de salmón'],['Vasito de salmorejo con jamón y huevo'],['Croquetas de jamón y queso payoyo'],['Brocheta de langostino rebozado','Con mayo wasabi']]],['Canapés calientes',[['Pinchos de churrasco de pollo marinado'],['Mini burgers de ternera con cheddar'],['Pincho de gambas al ajillo'],['Risotto de presa ibérica']]],['Dulce',[['Brownies'],['Brocheta de frutas']]]],
+ c2:[['Canapés',[['Mini guacamole'],['Zamburiñas gratinadas con mayo de ostra'],['Volován de tartar de salmón','Con mayo de remolacha'],['Croquetas de pulpo y gambas'],['Brocheta de langostino rebozado','Con mayo wasabi']]],['Canapés calientes',[['Mini burgers de ternera con cheddar'],['Pinchos de churrasco de pollo marinado'],['Pincho de carpaccio de pulpo a la gallega']]],['Dulce',[['Brocheta de fruta'],['Brownies']]]]
+};
+const DRINK={def:'Una botella de vino de la casa por cada 4 personas (tinto, blanco, rosado, generoso o espumoso). Refrescos, agua, cerveza y tinto de verano ilimitados del primer plato al postre.',m4:'Una botella de vino por cada 4 personas: Tomás Postigo 3er Año, Mauro Godello o Rosado Miraval. Refrescos, agua, cerveza y tinto de verano ilimitados del primer plato al postre.'};
+const PHD={premium:'Impresión inmediata y copias ilimitadas, álbum de firmas, atrezzo y pendrive con todas las fotos. 3 horas con 2 azafat@s.',fotomaton:'Dos copias por foto, vídeo-mensajes, álbum de firmas, atrezzo y pendrive. 3 horas con 1 azafat@.',p360:'Vídeos ilimitados y personalizados, máquina de pompas, luces y descarga inmediata por QR. 3 horas con 2 azafat@s.',glitter:'Glitter corporal y capilar, gemas, maquillaje y tatuajes de neón, con photocall de neón. 3 horas.',horaloca:'Una hora de locura con animadores disfrazados, palos y globos LED, accesorios y bengalas de fuego frío.',love:'Letras gigantes iluminadas para la foto en familia.',audio:'Teléfono vintage para que los invitados dejen mensajes de voz.',video:'Teléfono vintage para que los invitados dejen mensajes en vídeo.'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getDate()+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]+' de '+d.getFullYear()};
+function pdfHTML(){
+ const L=calc(),T=L.reduce((a,l)=>a+(l[2]||0),0),pax=S.adults+S.kids,m=MENUS.find(x=>x.id===S.menu);
+ const head=(sec,n,t,lead)=>`<div class="q-ph"><span class="q-sec">${sec}</span><img src="img/logo_dark.png" alt=""></div>${n?`<span class="q-num">${n}</span><h2>${t}</h2>${lead?`<p class="q-lead">${lead}</p>`:''}`:''}`;
+ const page=(inner,no)=>`<section class="q-pg"><div class="q-frame dk"></div><div class="q-in">${inner}</div><div class="q-pn">${String(no).padStart(2,'0')}</div></section>`;
+ let P=[],no=1,sec=0;const R=()=>['I','II','III','IV','V'][sec++];
+ // cover
+ P.push(`<section class="q-pg q-marble"><svg class="q-veins" viewBox="0 0 210 297" preserveAspectRatio="none"><path d="M-5 230 C40 205 70 245 120 215 S185 175 215 190" stroke="#d9a679" stroke-opacity=".22" stroke-width=".3" fill="none"/><path d="M-5 70 C35 55 80 90 130 62 S190 30 215 42" stroke="#fff" stroke-opacity=".07" stroke-width=".3" fill="none"/></svg><div class="q-frame"></div><div class="q-cv"><img src="img/logo.png" alt=""><div class="q-kick">Propuesta de celebración</div><h1>${esc(C.evento)}</h1><div class="q-who">Para ${esc(C.nombre)}</div><div class="q-orn">✦</div><div class="q-facts">${C.fecha?`<div><b>${fdate(C.fecha).dm}</b>${fdate(C.fecha).wy}</div>`:`<div><b>Fecha</b>POR CONFIRMAR</div>`}<div><b>${pax} invitados</b>${S.adults} ADULTOS${S.kids?` · ${S.kids} NIÑOS`:''}</div><div><b>Majumi Beach</b>MÁLAGA</div></div><div class="q-cvtot"><span>TOTAL ESTIMADO</span><b>${eur(T)}</b></div></div><div class="q-foot">MAJUMIBEACH.COM</div></section>`);
+ // mesa
+ const secs=DISH[S.menu],half=1;
+ const col=a=>a.map(s=>`<div class="q-cap">${esc(s[0]).toUpperCase()}</div>`+s[1].map(d=>`<div class="q-dish"><b>${esc(d[0])}</b>${d[1]?`<i>${esc(d[1])}</i>`:''}</div>`).join('')).join('');
+ let mesa=head('GASTRONOMÍA',R(),'La mesa','El menú elegido para los adultos'+(S.kids?' y la bandeja de los peques':'')+'. Cocina de Majumi con producto de Málaga y un guiño nikkei.')+
+  `<div class="q-mh q-marble"><div><small>${esc(m.tag).toUpperCase()} · ${S.adults} ADULTOS</small><h3>${esc(m.name)}</h3></div><div class="q-pr">${m.p} €<span>POR PERSONA · IVA INCL.</span></div></div>`+
+  `<div class="q-two"><div>${col(secs.slice(0,half))}</div><div>${col(secs.slice(half))}</div></div><div class="q-drink"><b>Bebida incluida:</b> ${S.menu==='m4'?DRINK.m4:DRINK.def}</div>`;
+ if(S.kids)mesa+=`<div class="q-cap" style="margin-top:8mm">LOS PEQUES · ${S.kids} NIÑOS</div><div class="q-box q-kids"><div class="q-kp">25 €<span>por niño</span></div><div><h3>Bandeja infantil</h3><p>Fingers de rosada o de pollo casero, a elegir · Patatas fritas naturales · 3 croquetas de jamón y queso · Bebida durante la comida</p><span class="q-pill">Elección rosada o pollo por niño a confirmar</span></div></div>`;
+ P.push(page(mesa,++no));
+ // celebración cards
+ const cards=[];
+ STANDS.filter(s=>S.stands[s.id]).forEach(s=>cards.push([`img/st_${s.id}.jpg`,s.name,s.d,'Montado en nuestras cabañas',s.p]));
+ const combo=S.ph.premium&&S.ph.p360;
+ if(combo)cards.push(['img/premium.jpg','Fotomatón premium + Plataforma 360',PHD.premium+' Vídeos 360 con descarga por QR.','Pack combinado · antes '+eur(1050),950]);
+ PH.filter(p=>S.ph[p.id]&&!(combo&&(p.id==='premium'||p.id==='p360'))).forEach(p=>cards.push([`img/${p.img}.jpg`,p.name+(p.var?' · '+p.var[S.vari[p.id]][0].toLowerCase():''),PHD[p.id],'Photoqueen Málaga',phPrice(p.id)]));
+ if(S.bg){const b=BGS.find(x=>x[0]===S.bg);cards.push([`img/${b[0]}.jpg`,'Photocall · '+b[1],'Fondo elegido para las fotos. Se concreta con Photoqueen al cerrar el servicio.','Photoqueen Málaga',null])}
+ for(let i=0;i<cards.length;i+=3){
+  const h=i?head('EXPERIENCIA'):head('EXPERIENCIA',R(),'La celebración','Lo que has elegido para que la tarde sea redonda: aperitivo frente al mar y recuerdos para toda la familia.');
+  P.push(page(h+cards.slice(i,i+3).map(c=>`<div class="q-card"><img src="${c[0]}" alt=""><div class="q-ct"><h3>${esc(c[1])}</h3><p>${esc(c[2])}</p><div class="q-rw"><span>${esc(c[3])}</span>${c[4]==null?'<em>Incluido en el servicio</em>':`<b>${eur(c[4])}</b>`}</div></div></div>`).join(''),++no));
+ }
+ // diversión y barra
+ const it=(t,d,v,g)=>`<div class="q-it"><div><h3>${t}</h3><p>${d}</p></div>${g?`<span class="q-gift">${v}</span>`:`<span class="q-v">${v}</span>`}</div>`;
+ let dv='';
+ if(S.anim)dv+=it('Animación infantil',`${S.mon} monitor${S.mon>1?'es':''} durante ${S.animh} hora${S.animh>1?'s':''}`,eur(S.mon*S.animh*65));
+ if(S.magia)dv+=it('Show de magia','Espectáculo para toda la familia',eur(350));
+  if(S.chuches)dv+=it('Mesa de chuches','Te ponemos en contacto con nuestra proveedora y sumamos su propuesta a tu evento','Presupuesto aparte',1);
+ let br='';
+ if(S.barra)br+=it(`Barra libre · ${S.barh} hora${S.barh>1?'s':''}`,`${S.barpax} personas × 10 € + ${S.barh} h × 450 €`,eur(S.barpax*10+S.barh*450));
+ if(S.tix)br+=it('Tickets de bebida',`${S.tix} tickets × 10 €`,eur(S.tix*10));
+ if(br)br=`<div class="q-cap" style="margin-top:9mm">BARRA</div><div class="q-lst">${br}</div><div class="q-brands"><span class="q-bt">Marcas de la barra</span><div class="q-g"><div><small>RON</small><span>Barceló · Legendario</span></div><div><small>WHISKY</small><span>Ballantine's · DYC 8 años</span></div><div><small>VODKA</small><span>Absolut · AU</span></div><div><small>GINEBRA</small><span>Beefeater · Larios</span></div><div><small>GINEBRA DE SABOR</small><span>Puerto de Indias fresa · melón</span></div><div><small>SIN ALCOHOL</small><span>Tanqueray 0,0 · licor de manzana 0,0</span></div></div></div>`;
+ if(dv||br){const t=dv&&br?'Diversión y barra':dv?'Diversión':'La barra',ld=dv&&br?'Animación y detalles para la fiesta, y una barra con marcas seleccionadas.':dv?'Animación y detalles para que la fiesta sea redonda.':'Una barra con marcas seleccionadas para la sobremesa y la fiesta.';
+  P.push(page(head(dv?'DIVERSIÓN':'BARRA',R(),t,ld)+(dv?`<div class="q-lst">${dv}</div>`:'')+(dv?br:br.replace('margin-top:9mm','margin-top:0')),++no))}
+ // resumen
+ const row=l=>{const sub=l[0]==='Menú infantil'?`${S.kids} × 25 €`:l[1];return `<tr class="${l[2]?'':'z'}"><td><b>${esc(l[0])}</b>${sub?`<small>${esc(sub)}</small>`:''}</td><td>${l[2]?eur(l[2]):esc(l[3]||'A consultar')}</td></tr>`};
+ const LL=L;
+ const big=LL.length>11,hc=Math.ceil(LL.length/2);
+ const tbl=big?`<div class="q-two" style="gap:8mm"><table class="cmp">${LL.slice(0,hc).map(row).join('')}</table><table class="cmp">${LL.slice(hc).map(row).join('')}</table></div>`:`<table>${LL.map(row).join('')}</table>`;
+ P.push(`<section class="q-pg"><div class="q-frame dk"></div><div class="q-in">${head('PRESUPUESTO',R(),'Resumen','Todas las opciones elegidas, con su importe.')}<div class="q-cap">DETALLE</div>${tbl}<div class="q-total q-marble"><div><small>TOTAL ESTIMADO</small><div class="q-avg">${pax} invitados · ${eur(Math.round(T/pax))} de media por invitado</div></div><b>${eur(T)}</b></div><p class="q-note">Preparado para ${esc(C.nombre)} · ${esc(C.tel)}. Menús con IVA incluido. Presupuesto orientativo, sujeto a confirmación final del número de invitados.</p></div><div class="q-sign"><div><div class="q-serif">Majumi Beach</div>Departamento de eventos</div><div style="text-align:right">majumibeach.com<br>Propuesta generada el ${today()}</div></div></section>`);
+ return P.join('');
+}
+const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+async function makePDF(){
+ if(!C){$('resumen').scrollIntoView({behavior:'smooth'});return}
+ const btn=$('pdf'),msg=$('copied');btn.disabled=true;const old=btn.textContent;btn.textContent='Generando PDF…';msg.textContent='';
+ const root=document.createElement('div');root.id='qroot';root.innerHTML=pdfHTML();document.body.appendChild(root);
+ try{
+  if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await document.fonts.ready;
+  await Promise.all([...root.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  const pgs=root.querySelectorAll('.q-pg');
+  for(let i=0;i<pgs.length;i++){
+   btn.textContent=`Generando PDF… ${i+1}/${pgs.length}`;
+   const c=await html2canvas(pgs[i],{scale:2,useCORS:true,backgroundColor:null,logging:false});
+   if(i)doc.addPage();
+   doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST');
+  }
+  const fn=`Presupuesto ${C.evento} - ${C.nombre} - Majumi`.replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim();doc.save(fn+'.pdf');sendLead(true);
+  msg.textContent='PDF descargado';
+ }catch(e){msg.textContent='No se pudo generar el PDF. Revisa la conexión e inténtalo de nuevo.'}
+ finally{root.remove();btn.disabled=false;btn.textContent=old}
+}
+$('pdf').onclick=makePDF;
+{const d=new Date();$('f-fecha').min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+$('dform').addEventListener('submit',e=>{e.preventDefault();
+ const v={nombre:$('f-nombre').value.trim(),tel:$('f-tel').value.trim(),evento:$('f-evento').value.trim(),fecha:$('f-fecha').value,com:$('f-com').value.trim()};
+ const bad=[];if(v.nombre.length<2)bad.push('f-nombre');if(v.tel.replace(/\D/g,'').length<9)bad.push('f-tel');if(v.evento.length<2)bad.push('f-evento');if(!/^\d{4}-\d{2}-\d{2}$/.test(v.fecha))bad.push('f-fecha');
+ ['f-nombre','f-tel','f-evento','f-fecha'].forEach(id=>$(id).setAttribute('aria-invalid',bad.includes(id)));
+ if(bad.length){$('ferr').textContent=bad.includes('f-tel')&&bad.length===1?'Revisa el teléfono: necesitamos al menos 9 cifras.':'Completa tu nombre, teléfono, el título y la fecha del evento.';$(bad[0]).focus();return}
+ $('ferr').textContent='';C=v;try{localStorage.setItem('majumi-cliente',JSON.stringify(C))}catch(err){}
+ render();clearTimeout(sendT);sendLead(false);$('resumen').scrollIntoView({behavior:'smooth'});
+});
+$('edit').onclick=()=>{if(C){$('f-nombre').value=C.nombre;$('f-tel').value=C.tel;$('f-evento').value=C.evento;$('f-fecha').value=C.fecha||'';$('f-com').value=C.com||''}C=null;render();$('f-nombre').focus()};
+
+const io=new IntersectionObserver(es=>es.forEach(en=>$('fb').classList.toggle('hide',en.isIntersecting)),{threshold:.15});io.observe($('resumen'));
+render();
+}
+</script>
+</body>
+</html>

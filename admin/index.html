@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de eventos · Majumi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo diaria, sobria y clara. IDEA: el libro de reservas de Majumi: un año entero de fechas en papel crema con cantos de cobre.
+   PICTURE: el calendario anual, cada día teñido por el estado de sus solicitudes. COLOUR: mármol #121010, crema #f4ede3, cobre #b5713f; estados en tonos tierra.
+   TYPE: Cormorant Garamond para títulos y cifras, Jost para datos. LAYOUT: barra superior, cifras clave, calendario/lista a pestañas, ficha en panel lateral. */
+:root{color-scheme:light;--bg:#f4ede3;--paper:#fbf7f1;--ink:#231a14;--mut:#7a6a5c;--cu:#b5713f;--cu2:#d9a679;--cu3:#8a4f27;--mar:#121010;--line:#e2d4c3;
+--nuevo:#b5713f;--contactado:#5f7f96;--pendiente:#d49a2c;--confirmado:#4c7a55;--descartado:#a39a92}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;font-weight:300;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cu);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;color:#efe5d8;background:radial-gradient(120% 80% at 15% 10%,rgba(255,255,255,.07),transparent 55%),radial-gradient(90% 60% at 90% 90%,rgba(181,113,63,.22),transparent 60%),linear-gradient(160deg,#1d1816,#0c0a09 70%)}
+.lbox{width:min(100%,380px);text-align:center}
+.lbox img{width:110px;margin-bottom:22px}
+.lbox h1{font-size:34px;color:#fff;margin-bottom:6px}
+.lbox p{color:#a8998a;margin:0 0 22px;font-size:14px}
+.lbox input{width:100%;min-height:50px;border-radius:4px;border:1px solid #4a3527;background:#1d1714;color:#f4ede3;padding:0 14px;font-size:16px;color-scheme:dark}
+.lbox button{width:100%;margin-top:12px;min-height:50px;border:0;border-radius:99px;background:var(--cu);color:#fff;font-size:16px}
+.lerr{color:#e9a297;min-height:1.4em;font-size:14px;margin-top:10px}
+</style>
+<section class="login" id="login">
+ <form class="lbox" id="lform">
+  <img src="../img/logo.png" alt="Majumi">
+  <h1>Panel de eventos</h1>
+  <p>Solicitudes de presupuesto y calendario del año</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
+  <button type="submit" id="lbtn">Entrar</button>
+  <div class="lerr" id="lerr" aria-live="polite"></div>
+ </form>
+</section>
+
+<div id="app" hidden>
+<style>
+.top{background:var(--mar);color:#efe5d8;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(217,166,121,.3)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:62px}
+.top img{height:34px}
+.top h1{font-size:22px;color:#fff;flex:1}
+.top h1 small{display:block;font-family:Jost;font-size:12px;color:#a8998a;font-weight:300}
+.ib{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(217,166,121,.45);background:none;color:#efe5d8;font-size:14px;white-space:nowrap}
+.ib:hover{background:rgba(217,166,121,.15)}
+.demo{background:#f1e2c9;color:#6b4a1e;font-size:14px;padding:10px 0;border-bottom:1px solid #e3c99e}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kpi span{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:34px;line-height:1.1;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tab{min-height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--paper)}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.legend{margin-left:0;width:100%}.top h1 small{display:none}}
+</style>
+<header class="top"><div class="wrap">
+ <img src="../img/logo.png" alt="Majumi">
+ <h1>Panel de eventos<small id="sync">Cargando…</small></h1>
+ <button class="ib" id="refresh">Actualizar</button>
+ <button class="ib" id="logout">Salir</button>
+</div></header>
+<div class="demo" id="demo" hidden><div class="wrap">Modo demostración: estos datos son de ejemplo. Conecta Google Sheets en config.js para ver las solicitudes reales.</div></div>
+
+<main class="wrap">
+ <div class="kpis" id="kpis"></div>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-v="cal" aria-selected="true">Calendario</button>
+  <button class="tab" role="tab" data-v="list" aria-selected="false">Solicitudes</button>
+  <div class="legend" id="legend"></div>
+ </div>
+
+<style>
+.yhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.yhead h2{font-size:34px;min-width:90px;text-align:center}
+.yb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:20px;color:var(--cu3)}
+.ytoday{margin-left:auto;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:14px}
+.year{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:40px}
+.mon{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 12px 10px}
+.mon h3{font-size:20px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.mon h3 small{font-family:Jost;font-size:12px;color:var(--mut);font-weight:300}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.grid7 i{font-style:normal;font-size:11px;color:var(--mut);padding-bottom:2px}
+.d{position:relative;aspect-ratio:1;border:0;border-radius:4px;background:none;font-size:12.5px;padding:0;display:grid;place-items:center;color:var(--ink);font-variant-numeric:tabular-nums}
+.d.e{cursor:default}
+.d.we{color:#9c8676}
+.d.past{opacity:.45}
+.d.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.d.has{color:#fff;font-weight:500;cursor:pointer}
+.d.has:hover{filter:brightness(1.1)}
+.d.st-descartado{color:var(--ink);background:repeating-linear-gradient(135deg,#e7e0d9 0 3px,#f4efea 3px 6px)!important}
+.d b{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--mar);color:#fff;font-size:10px;line-height:16px;padding:0 3px;font-weight:500}
+@media(max-width:1100px){.year{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.year{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mon{padding:10px 8px}.d{font-size:11.5px}}
+@media(max-width:380px){.year{grid-template-columns:1fr}}
+</style>
+ <section id="v-cal">
+  <div class="yhead"><button class="yb" id="yprev" aria-label="Año anterior">‹</button><h2 id="yl"></h2><button class="yb" id="ynext" aria-label="Año siguiente">›</button><button class="ytoday" id="ytoday">Hoy</button></div>
+  <div class="year" id="year"></div>
+ </section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.filters input[type=search]{flex:1 1 220px;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--paper);padding:0 16px;font-size:16px}
+.chip{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);min-height:38px}
+.rows{display:flex;flex-direction:column;gap:8px;margin-bottom:40px}
+.row{display:grid;grid-template-columns:74px minmax(0,1fr) auto auto;gap:16px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--c,var(--cu));border-radius:6px;padding:12px 16px}
+.row:hover{border-color:var(--cu2);border-left-color:var(--c,var(--cu))}
+.dt{text-align:center;line-height:1.05}
+.dt b{display:block;font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:600}
+.dt span{font-size:12px;color:var(--mut)}
+.row h3{font-size:21px}
+.row p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+.row .tot{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;color:var(--cu3);white-space:nowrap;text-align:right}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);white-space:nowrap}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);background:var(--paper);border:1px dashed var(--line);border-radius:6px}
+@media(max-width:600px){.row{grid-template-columns:58px minmax(0,1fr);gap:4px 12px}.row .tot,.row .pill{grid-column:2;justify-self:start}.row .tot{text-align:left;font-size:20px}.dt b{font-size:26px}}
+</style>
+ <section id="v-list" hidden>
+  <div class="filters">
+   <input type="search" id="q" placeholder="Buscar por nombre, teléfono o evento" aria-label="Buscar">
+   <div id="fchips" style="display:contents"></div>
+   <label class="chk"><input type="checkbox" id="past"> Mostrar fechas pasadas</label>
+  </div>
+  <div class="rows" id="rows"></div>
+ </section>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(18,16,16,.45);z-index:40;opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(100%,520px);background:var(--bg);z-index:41;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s ease;box-shadow:-20px 0 40px -20px rgba(0,0,0,.4)}
+.drawer.on{transform:none}
+.dh{background:var(--mar);color:#efe5d8;padding:18px 20px;display:flex;align-items:flex-start;gap:12px}
+.dh h2{font-size:28px;color:#fff;flex:1}
+.dh h2 small{display:block;font-family:Jost;font-size:13px;color:#a8998a;font-weight:300;margin-top:4px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid rgba(217,166,121,.45);background:none;color:#efe5d8;font-size:22px;flex:none}
+.db{overflow-y:auto;padding:18px 20px 30px;flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.act{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:99px;background:var(--cu);color:#fff;text-decoration:none;font-size:14.5px;border:0}
+.act.o{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.fa{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.fa span{display:block;font-size:12px;color:var(--mut)}
+.fa b{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.fa.big b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;color:var(--cu3)}
+.lab{font-size:13px;color:var(--mut);margin:16px 0 6px;display:block}
+.sts{display:flex;flex-wrap:wrap;gap:6px}
+.st{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.st[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.st[aria-pressed=true] .dot{background:#fff!important}
+.det{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 14px}
+.det div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.det div:last-child{border:0}
+.det div span:last-child{white-space:nowrap;font-weight:500}
+.com{background:#f1e6d8;border-left:3px solid var(--cu);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14.5px;white-space:pre-wrap}
+textarea.notes{width:100%;min-height:110px;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:10px 12px;font-size:16px;resize:vertical}
+.dfoot{display:flex;gap:10px;align-items:center;margin-top:12px}
+.save{min-height:46px;padding:0 22px;border-radius:99px;border:0;background:var(--ink);color:#fff}
+.save:disabled{opacity:.6}
+.smsg{font-size:14px;color:var(--mut)}
+.meta{font-size:12.5px;color:var(--mut);margin-top:18px}
+.daylist{display:flex;flex-direction:column;gap:8px}
+@media(max-width:420px){.facts{grid-template-columns:1fr 1fr}.dh h2{font-size:24px}}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-modal="true" role="dialog" aria-labelledby="dtitle" hidden>
+ <div class="dh"><h2 id="dtitle"></h2><button class="x" id="dclose" aria-label="Cerrar">×</button></div>
+ <div class="db" id="dbody"></div>
+</aside>
+</div>
+
+<script src="../config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const API=window.MAJUMI_API||'';
+const DEMO=!API;
+const ST=[['Nuevo','nuevo'],['Contactado','contactado'],['Pendiente de cerrar','pendiente'],['Confirmado','confirmado'],['Descartado','descartado']];
+const RANK={'Confirmado':4,'Pendiente de cerrar':3,'Contactado':2,'Nuevo':1,'Descartado':0};
+const cls=e=>(ST.find(s=>s[0]===e)||ST[0])[1];
+const col=e=>`var(--${cls(e)})`;
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const eur=n=>String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const TODAY=iso(new Date());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const longDate=s=>{const d=pd(s);return `${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`};
+const phone=t=>String(t||'').replace(/[^\d+]/g,'');
+const wa=t=>{let p=phone(t).replace(/^\+/,'');if(p.length===9)p='34'+p;return 'https://wa.me/'+p};
+
+let PW='';try{PW=sessionStorage.getItem('majumi-admin')||''}catch(e){}
+let LEADS=[],YEAR=new Date().getFullYear(),VIEW='cal',FIL=new Set(),OPEN=null;
+
+function demoData(){
+ const y=new Date().getFullYear()+(new Date().getMonth()>8?1:0);
+ const mk=(id,n,t,ev,f,a,k,tot,st,com,notas)=>({id,nombre:n,telefono:t,evento:ev,fecha:`${y}-${f}`,adultos:a,ninos:k,total:tot,estado:st,comentario:com||'',notas:notas||'',pdf:'sí',creado:new Date(Date.now()-864e5*(3+id.length)).toISOString(),actualizado:new Date().toISOString(),detalle:`Menú 2 adultos (${a} × 75 €): ${eur(a*75)}${k?`\nMenú infantil (${k} × 25 €): ${eur(k*25)}`:''}\nBarra libre (${a} pax × 10 € + 2 h × 450 €): ${eur(a*10+900)}`});
+ return [
+  mk('d1','Laura Gómez','600 123 456','Primera Comunión de Lucía','05-15',60,15,8665,'Pendiente de cerrar','Somos 75 aprox. Alguna alergia al marisco.','Le mandé PDF el lunes. Llamar el jueves.'),
+  mk('d22','Carlos Ruiz','611 222 333','Comunión de Pablo','05-15',45,12,6120,'Nuevo'),
+  mk('d333','Marta Sánchez','622 444 555','Comunión Elena','05-22',70,20,9840,'Confirmado','','Señal recibida.'),
+  mk('d4','Grupo Atlas','633 777 888','Cena de empresa','06-12',80,0,8200,'Contactado','Factura a nombre de la empresa.'),
+  mk('d55','Javier Molina','644 999 000','Cumpleaños 40','06-19',40,0,4425,'Nuevo'),
+  mk('d6','Ana Torres','655 111 222','Bautizo de Leo','04-10',35,8,3510,'Descartado','','Eligió otro sitio.'),
+  mk('d77','Familia Ortega','666 333 444','Reunión familiar','07-03',30,10,2900,'Pendiente de cerrar'),
+  mk('d8','Lucía Martín','677 555 666','Comunión de Mario','05-29',55,18,7300,'Contactado')
+ ];
+}
+
+async function api(body){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,password:PW})});
+ const j=await r.json();
+ if(!j.ok)throw new Error(j.error||'error');
+ return j;
+}
+async function load(){
+ $('sync').textContent='Cargando…';
+ if(DEMO){LEADS=demoData();$('demo').hidden=false}
+ else{try{LEADS=(await api({action:'list'})).leads}catch(e){if(String(e.message)==='auth'){logout();$('lerr').textContent='La contraseña ya no es válida.';return}$('sync').textContent='No se pudo cargar. Revisa la conexión.';return}}
+ const t=new Date();$('sync').textContent=`${LEADS.length} solicitudes · actualizado a las ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+ draw();
+ if(OPEN){const l=LEADS.find(x=>x.id===OPEN);if(l)openLead(l)}
+}
+
+function kpis(){
+ const fut=LEADS.filter(l=>l.fecha>=TODAY);
+ const c=e=>LEADS.filter(l=>l.estado===e).length;
+ const open=fut.filter(l=>['Nuevo','Contactado','Pendiente de cerrar'].includes(l.estado));
+ const K=[['Nuevas sin atender',c('Nuevo'),'nuevo'],['Pendientes de cerrar',c('Pendiente de cerrar'),'pendiente'],['Confirmados próximos',fut.filter(l=>l.estado==='Confirmado').length,'confirmado'],['En negociación',eur(open.reduce((a,l)=>a+(+l.total||0),0)),'contactado']];
+ $('kpis').innerHTML=K.map(k=>`<div class="kpi"><span><i class="dot" style="background:var(--${k[2]})"></i>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ $('legend').innerHTML=ST.map(s=>`<span><i class="dot" style="background:var(--${s[1]})"></i>${s[0]}</span>`).join('');
+}
+function byDay(){const m={};LEADS.forEach(l=>{(m[l.fecha]=m[l.fecha]||[]).push(l)});return m}
+function drawYear(){
+ $('yl').textContent=YEAR;const M=byDay();let h='';
+ for(let mo=0;mo<12;mo++){
+  const first=new Date(YEAR,mo,1),off=(first.getDay()+6)%7,days=new Date(YEAR,mo+1,0).getDate();
+  let cells='',cnt=0;
+  for(let i=0;i<off;i++)cells+='<span></span>';
+  for(let d=1;d<=days;d++){
+   const k=`${YEAR}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,L=M[k]||[],wd=(off+d-1)%7;
+   let c='d'+(wd>4?' we':'')+(k<TODAY?' past':'')+(k===TODAY?' today':'');
+   if(L.length){
+    const top=L.reduce((a,l)=>RANK[l.estado]>RANK[a.estado]?l:a,L[0]);cnt+=L.filter(l=>l.estado!=='Descartado').length;
+    c+=' has st-'+cls(top.estado);
+    cells+=`<button class="${c}" data-day="${k}" style="background:${col(top.estado)}" aria-label="${d} de ${MES[mo]}: ${L.length} solicitud${L.length>1?'es':''}, ${esc(top.estado)}">${d}${L.length>1?`<b>${L.length}</b>`:''}</button>`;
+   }else cells+=`<span class="${c} e">${d}</span>`;
+  }
+  h+=`<div class="mon"><h3>${MES[mo][0].toUpperCase()+MES[mo].slice(1)}${cnt?`<small>${cnt} activa${cnt>1?'s':''}</small>`:''}</h3><div class="grid7"><i>L</i><i>M</i><i>X</i><i>J</i><i>V</i><i>S</i><i>D</i>${cells}</div></div>`;
+ }
+ $('year').innerHTML=h;
+}
+function rowHTML(l){
+ const d=pd(l.fecha);
+ return `<button class="row" data-id="${esc(l.id)}" style="--c:${col(l.estado)}"><div class="dt"><b>${d.getDate()}</b><span>${MESC[d.getMonth()]} ${d.getFullYear()}</span></div><div><h3>${esc(l.evento)}</h3><p>${esc(l.nombre)} · ${esc(l.telefono)} · ${l.adultos} adultos${l.ninos?` · ${l.ninos} niños`:''}</p></div><span class="tot">${eur(l.total)}</span><span class="pill" style="--c:${col(l.estado)}"><i class="dot" style="background:${col(l.estado)}"></i>${esc(l.estado)}</span></button>`;
+}
+function drawList(){
+ $('fchips').innerHTML=ST.map(s=>`<button class="chip" data-f="${s[0]}" aria-pressed="${FIL.has(s[0])}"><i class="dot" style="background:var(--${s[1]})"></i>${s[0]} · ${LEADS.filter(l=>l.estado===s[0]).length}</button>`).join('');
+ const q=$('q').value.trim().toLowerCase(),past=$('past').checked;
+ const L=LEADS.filter(l=>(past||l.fecha>=TODAY)&&(!FIL.size||FIL.has(l.estado))&&(!q||`${l.nombre} ${l.telefono} ${l.evento}`.toLowerCase().includes(q))).sort((a,b)=>past?b.fecha.localeCompare(a.fecha):a.fecha.localeCompare(b.fecha));
+ $('rows').innerHTML=L.length?L.map(rowHTML).join(''):`<div class="empty">${LEADS.length?'No hay solicitudes con estos filtros.':'Todavía no ha llegado ninguna solicitud. Cuando alguien rellene sus datos en la web de presupuestos, aparecerá aquí y en el calendario.'}</div>`;
+}
+function draw(){kpis();drawYear();drawList()}
+
+function showDrawer(title,html){
+ $('dtitle').innerHTML=title;$('dbody').innerHTML=html;$('dbody').scrollTop=0;
+ $('scrim').hidden=false;$('drawer').hidden=false;requestAnimationFrame(()=>{$('scrim').classList.add('on');$('drawer').classList.add('on')});
+ setTimeout(()=>$('dclose').focus(),50);
+}
+function closeDrawer(){OPEN=null;$('scrim').classList.remove('on');$('drawer').classList.remove('on');setTimeout(()=>{$('scrim').hidden=true;$('drawer').hidden=true},300)}
+function openDay(k){
+ const L=(byDay()[k]||[]).sort((a,b)=>RANK[b.estado]-RANK[a.estado]);
+ const conf=L.filter(l=>l.estado==='Confirmado').length;
+ showDrawer(`${longDate(k).replace(/^./,c=>c.toUpperCase())}<small>${L.length} solicitud${L.length>1?'es':''}${conf?` · ${conf} confirmada${conf>1?'s':''}`:''}</small>`,`<div class="daylist">${L.map(rowHTML).join('')}</div>`);
+}
+function openLead(l){
+ OPEN=l.id;
+ const det=String(l.detalle||'').split('\n').filter(Boolean).map(x=>{const i=x.lastIndexOf(': ');return `<div><span>${esc(i>0?x.slice(0,i):x)}</span><span>${esc(i>0?x.slice(i+2):'')}</span></div>`}).join('');
+ const same=LEADS.filter(x=>x.fecha===l.fecha&&x.id!==l.id&&x.estado!=='Descartado');
+ showDrawer(`${esc(l.evento)}<small>${esc(l.nombre)} · ${longDate(l.fecha)}</small>`,
+ `<div class="acts"><a class="act" href="tel:${esc(phone(l.telefono))}">Llamar · ${esc(l.telefono)}</a><a class="act o" href="${esc(wa(l.telefono))}" target="_blank" rel="noopener">WhatsApp</a></div>
+ ${same.length?`<p class="com" style="margin:0 0 14px;background:#f6e6c8;border-color:var(--pendiente)">Ese día hay ${same.length} solicitud${same.length>1?'es':''} más: ${same.map(x=>esc(x.evento)+' ('+esc(x.estado.toLowerCase())+')').join(', ')}.</p>`:''}
+ <div class="facts"><div class="fa big"><span>Total estimado</span><b>${eur(l.total)}</b></div><div class="fa"><span>Invitados</span><b>${l.adultos} adultos${l.ninos?` · ${l.ninos} niños`:''}</b></div><div class="fa"><span>Fecha del evento</span><b>${longDate(l.fecha)}</b></div><div class="fa"><span>PDF descargado</span><b>${l.pdf==='sí'?'Sí':'Todavía no'}</b></div></div>
+ <span class="lab">Estado</span><div class="sts" id="sts">${ST.map(s=>`<button class="st" data-st="${s[0]}" style="--c:var(--${s[1]})" aria-pressed="${l.estado===s[0]}"><i class="dot" style="background:var(--${s[1]})"></i>${s[0]}</button>`).join('')}</div>
+ ${l.comentario?`<span class="lab">Comentario del cliente</span><div class="com">${esc(l.comentario)}</div>`:''}
+ <span class="lab">Lo que ha elegido</span><div class="det">${det||'<div><span>Sin detalle</span><span></span></div>'}</div>
+ <label class="lab" for="notes">Notas internas</label><textarea class="notes" id="notes" placeholder="Llamadas, acuerdos, señal…">${esc(l.notas)}</textarea>
+ <div class="dfoot"><button class="save" id="save">Guardar notas</button><span class="smsg" id="smsg" aria-live="polite"></span></div>
+ <p class="meta">Recibida el ${l.creado?longDate(iso(new Date(l.creado))):'—'} · Última actualización ${l.actualizado?longDate(iso(new Date(l.actualizado))):'—'}</p>`);
+}
+async function update(l,patch,msg){
+ const prev={estado:l.estado,notas:l.notas};Object.assign(l,patch);draw();
+ $('smsg').textContent='Guardando…';
+ try{if(!DEMO)await api({action:'update',id:l.id,...patch});$('smsg').textContent=msg+(DEMO?' (demo, no se guarda)':'')}
+ catch(e){Object.assign(l,prev);draw();$('smsg').textContent='No se pudo guardar. Inténtalo de nuevo.'}
+}
+
+document.addEventListener('click',e=>{
+ const day=e.target.closest('[data-day]');if(day){openDay(day.dataset.day);return}
+ const row=e.target.closest('.row');if(row){const l=LEADS.find(x=>x.id===row.dataset.id);if(l)openLead(l);return}
+ const st=e.target.closest('[data-st]');if(st&&OPEN){const l=LEADS.find(x=>x.id===OPEN);document.querySelectorAll('#sts .st').forEach(b=>b.setAttribute('aria-pressed',b===st));update(l,{estado:st.dataset.st},'Estado guardado');return}
+ if(e.target.id==='save'&&OPEN){const l=LEADS.find(x=>x.id===OPEN);update(l,{notas:$('notes').value},'Notas guardadas');return}
+ const f=e.target.closest('[data-f]');if(f){FIL.has(f.dataset.f)?FIL.delete(f.dataset.f):FIL.add(f.dataset.f);drawList();return}
+ const tb=e.target.closest('.tab');if(tb){VIEW=tb.dataset.v;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===tb));$('v-cal').hidden=VIEW!=='cal';$('v-list').hidden=VIEW!=='list';try{sessionStorage.setItem('majumi-view',VIEW)}catch(x){}}
+});
+$('dclose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeDrawer()});
+$('yprev').onclick=()=>{YEAR--;drawYear()};$('ynext').onclick=()=>{YEAR++;drawYear()};$('ytoday').onclick=()=>{YEAR=new Date().getFullYear();drawYear()};
+$('q').oninput=drawList;$('past').onchange=drawList;
+$('refresh').onclick=load;
+window.addEventListener('focus',()=>{if(!$('app').hidden&&!DEMO)load()});
+function logout(){PW='';try{sessionStorage.removeItem('majumi-admin')}catch(e){}$('app').hidden=true;$('login').hidden=false;closeDrawer()}
+$('logout').onclick=logout;
+function enter(){$('login').hidden=true;$('app').hidden=false;
+ let v='cal';try{v=sessionStorage.getItem('majumi-view')||'cal'}catch(e){}document.querySelector(`.tab[data-v="${v}"]`).click();
+ if(DEMO){const d=demoData();YEAR=+d[0].fecha.slice(0,4)}
+ load()}
+$('lform').addEventListener('submit',async e=>{e.preventDefault();
+ const p=$('pw').value;if(!p){$('lerr').textContent='Escribe la contraseña.';return}
+ $('lbtn').disabled=true;$('lbtn').textContent='Comprobando…';$('lerr').textContent='';
+ try{if(!DEMO){PW=p;await api({action:'login'})}else PW=p;try{sessionStorage.setItem('majumi-admin',PW)}catch(x){}enter()}
+ catch(err){PW='';$('lerr').textContent=String(err.message)==='auth'?'Contraseña incorrecta.':'No se pudo conectar. Revisa la conexión.'}
+ finally{$('lbtn').disabled=false;$('lbtn').textContent='Entrar'}
+});
+if(DEMO)$('pw').placeholder='Modo demostración: escribe cualquier cosa';
+if(PW)enter();
+}
+</script>
+</body>
+</html>
