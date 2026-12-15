@@ -12,6 +12,18 @@ const ADMIN_PASSWORD = 'CAMBIA-ESTA-CLAVE';
 const SHEET_NAME = 'Solicitudes';
 const COLS = ['id', 'creado', 'actualizado', 'nombre', 'telefono', 'evento', 'fecha',
   'adultos', 'ninos', 'total', 'detalle', 'seleccion', 'comentario', 'pdf', 'estado', 'notas'];
+const STANDS_SHEET = 'Stands';
+const SCOLS = ['id', 'creado', 'actualizado', 'nombre', 'telefono', 'evento', 'fecha', 'stands', 'quesos', 'total'];
+function standsSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(STANDS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(STANDS_SHEET);
+    sh.getRange(1, 1, 1, SCOLS.length).setValues([SCOLS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
 const ESTADOS = ['Nuevo', 'Contactado', 'Pendiente de cerrar', 'Confirmado', 'Descartado'];
 
 function sheet_() {
@@ -88,6 +100,22 @@ function doPost(e) {
       return out_({ ok: true });
     }
 
+    // Selección de stand guardada desde la web pública
+    if (body.action === 'stand') {
+      const St = body.stand || {};
+      if (!St.id || !St.nombre) return out_({ ok: false, error: 'datos' });
+      const sh2 = standsSheet_();
+      const v2 = sh2.getDataRange().getValues();
+      let r2 = 0;
+      for (let i = 1; i < v2.length; i++) if (String(v2[i][0]) === String(St.id)) { r2 = i + 1; break; }
+      const now2 = new Date().toISOString();
+      const row2 = [str_(St.id, 40), r2 ? cell_(v2[r2 - 1][1]) : now2, now2, str_(St.nombre, 120), str_(St.telefono, 40),
+        str_(St.evento, 120), str_(St.fecha, 10), str_(St.stands, 300), str_(St.quesos, 600), Number(St.total) || 0];
+      const rg = sh2.getRange(r2 || sh2.getLastRow() + 1, 1, 1, SCOLS.length);
+      rg.setNumberFormat('@'); rg.setValues([row2.map(String)]);
+      return out_({ ok: true });
+    }
+
     // A partir de aquí, solo el panel de administración
     if (String(body.password) !== ADMIN_PASSWORD) return out_({ ok: false, error: 'auth' });
 
@@ -100,7 +128,14 @@ function doPost(e) {
         o.total = Number(o.total) || 0;
         return o;
       });
-      return out_({ ok: true, leads });
+      const sv = standsSheet_().getDataRange().getValues();
+      const stands = sv.slice(1).filter(v => v[0]).map(v => {
+        const o = {};
+        SCOLS.forEach((k, i) => { o[k] = cell_(v[i]); });
+        o.total = Number(o.total) || 0;
+        return o;
+      });
+      return out_({ ok: true, leads, stands });
     }
 
     if (body.action === 'update') {

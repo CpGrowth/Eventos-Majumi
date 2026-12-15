@@ -247,11 +247,47 @@ section.band{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
 .st .add{display:inline-block;margin-top:10px;font-size:13px;color:var(--cu3)}
 .st[aria-pressed=true] .add::before{content:"✓ "}
 @media(max-width:900px){.stands{grid-template-columns:1fr 1fr}}@media(max-width:600px){.stands{grid-template-columns:1fr}}
+.st .qsel{font-size:13px;color:var(--cu3);margin:8px 0 0!important;line-height:1.45}
+.qp{margin-top:18px;background:var(--paper);border:1px solid var(--cu);border-radius:6px;padding:clamp(18px,3vw,28px);box-shadow:0 18px 40px -26px rgba(138,79,39,.55);animation:qin .35s ease}
+@keyframes qin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.qph{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.qph .kk{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--cu);font-size:18px}
+.qph h3{font-size:clamp(28px,4vw,34px)}
+.qc{display:flex;align-items:center;gap:10px}.qc b{font-weight:500;white-space:nowrap}
+.dots{display:flex;gap:5px}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--cu);display:block;transition:background .2s}.dots i.on{background:var(--cu)}
+.qpre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;font-size:13.5px;color:var(--mut)}
+.qpre button{min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13.5px}
+.qcat{font-size:11.5px;letter-spacing:.16em;color:var(--cu3);font-weight:500;margin:14px 0 6px;display:flex;align-items:center;gap:10px}.qcat::after{content:"";flex:1;height:1px;background:var(--cu2);opacity:.6}
+.qg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qb{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:10px 12px;min-height:58px}
+.qb .bx{width:20px;height:20px;border:1.5px solid var(--cu);border-radius:5px;margin-top:2px;display:grid;place-items:center;color:#fff;font-size:13px}
+.qb b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:17.5px;line-height:1.15}
+.qb small{display:block;font-size:12.5px;color:var(--mut);line-height:1.35}
+.qb[aria-pressed=true]{border-color:var(--cu);background:#fdf5ec}.qb[aria-pressed=true] .bx{background:var(--cu)}.qb[aria-pressed=true] .bx::before{content:"✓"}
+.qb:disabled{opacity:.45;cursor:not-allowed}
+.qinc{margin:16px 0 0;padding:12px 16px;background:var(--mar);color:#efe5d8;border-radius:4px;font-size:15px}
+.qsave{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:16px}
+.qf{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut);flex:1 1 240px}
+.qf input{font:16px Jost,sans-serif;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.qf input[aria-invalid=true]{border-color:#c4614f}
+.qsave .bt{min-height:48px}.qsave .bt.o.qo{color:var(--ink);border-color:var(--line)}
+.lnk2{background:none;border:0;color:#a3402f;text-decoration:underline;font-size:14px;min-height:44px}
+.qmsg{min-height:1.3em;font-size:14px;color:var(--cu3);margin:10px 0 0}
+@media(max-width:760px){.qg{grid-template-columns:1fr 1fr}}@media(max-width:480px){.qg{grid-template-columns:1fr}}
 </style>
 <section class="band" id="stands"><div class="wrap">
  <div class="sh"><i>III</i><h2>Stands gastronómicos</h2></div>
- <p class="lead">Montados en nuestras cabañas frente al mar, ideales para el aperitivo de bienvenida. Fotos reales de stands de Majumi. ¿Quieres elegir tus quesos? <a href="stands/" style="color:var(--cu3)">Monta tu stand de quesos</a>.</p>
+ <p class="lead">Montados en nuestras cabañas frente al mar, ideales para el aperitivo de bienvenida. Fotos reales de stands de Majumi. En el de quesos eliges tú los quesos: tócalo para montarlo.</p>
  <div class="stands" id="standl"></div>
+ <div class="qp" id="qp" hidden>
+  <div class="qph"><div><span class="kk">Stand de quesos · 500 €</span><h3>Elige 5 o 6 quesos</h3></div><div class="qc"><span class="dots" id="qdots"></span><b id="qcnt">0 de 6</b></div></div>
+  <div class="qpre" id="qpre"></div>
+  <div id="qgrid"></div>
+  <p class="qinc">Surtido de mermeladas, picos y tostas, frutos secos y uvas: todo incluido.</p>
+  <div class="qsave"><label class="qf">Tu nombre<input id="q-nom" autocomplete="name" placeholder="Para guardar tu selección"></label>
+   <button class="bt" id="qok" type="button">Guardar selección</button><button class="bt o qo" id="qcancel" type="button">Cancelar</button><button class="lnk2" id="qdel" type="button" hidden>Quitar el stand</button></div>
+  <p class="qmsg" id="qmsg" aria-live="polite"></p>
+ </div>
 </div></section>
 
 <style>
@@ -326,10 +362,6 @@ section.band{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
  <p class="lead">Con nuestro partner Photoqueen Málaga. Fotos reales de su catálogo; todos los servicios de fotomatón son de 3 horas.</p>
  <p class="combo" id="combo">Fotomatón premium + Plataforma 360 juntos: <span class="price">950 €</span> en lugar de 1.050 €. Se aplica solo al elegir los dos.</p>
  <div class="fgrid" id="photo"></div>
- <h3 style="font-size:30px;margin-top:40px">Estilo del photocall</h3>
- <p class="lead" style="margin:6px 0 0">Elige el fondo que más te guste para las fotos. Hay más opciones: triángulo o hexágono de madera, vintage, jardín verde, neones (Love, Hoy se lía, Sonríe Vive Sueña…) y sofás Chester o concha.</p>
- <div class="bgs" id="bgs"></div>
- <p class="small" style="margin-top:10px">El fondo se concreta con Photoqueen al cerrar el servicio.</p>
 </div></section>
 
 <style>
@@ -422,6 +454,7 @@ section.band{padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
 .fb a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:99px;background:var(--cu);color:#fff;text-decoration:none;font-size:14px;white-space:nowrap}
 </style>
 <script src="config.js"></script>
+<script src="pdf.js"></script>
 <div class="fb" id="fb"><div class="wrap"><div><small id="fbsub">Tu selección</small><span class="n" id="fbt"></span></div><a href="#resumen" id="fba">Ver mi presupuesto</a></div></div>
 
 <script>
@@ -437,7 +470,7 @@ const MENUS=[
 ];
 const STANDS=[
  {id:'sushi',name:'Stand de sushi',p:450,d:'Nuestra cocina nikkei servida al momento en tablas de bambú, con flores y hojas frescas.'},
- {id:'quesos',name:'Stand de quesos',p:500,d:'Una mesa de quesos con jamón ibérico al corte, fruta y panes artesanos para picar sin prisa.'},
+ {id:'quesos',name:'Stand de quesos',p:500,d:'Elige 5 o 6 quesos de nuestra selección. Surtido de mermeladas, picos y tostas, frutos secos y uvas incluidos.'},
  {id:'fritura',name:'Fritura malagueña',p:550,d:'El sabor de Málaga recién frito, servido en cestas de mimbre con limón y salsas caseras.'}
 ];
 const PH=[
@@ -450,17 +483,23 @@ const PH=[
  {id:'audio',name:'Teléfono audiolibro',img:'audio',p:50,li:['Teléfono vintage para dejar mensajes de voz']},
  {id:'video',name:'Teléfono videolibro',img:'video',p:90,li:['Teléfono vintage para dejar mensajes en vídeo']}
 ];
-const BGS=[['rosas','Jardín de rosas'],['neon','Neón y sofá concha'],['chester','Jardín verde y Chester']];
+const QS=[['Clásicos',[['semi','Queso semicurado','Suave y mantecoso, gusta a todos.'],['curado','Queso curado','Más seco e intenso, con su punto salino.'],['payoyo','Queso payoyo','De la Sierra de Grazalema, sabor profundo.'],['idiaz','Queso Idiazábal ahumado','De oveja, con su ahumado característico.']]],
+ ['Cremoso',[['torta','Torta del Casar','Cremosa, a cucharadas sobre la tosta.']]],
+ ['Aromatizados',[['trufa','Queso con trufa','Aroma intenso de trufa negra.'],['romero','Queso al romero','Corteza de romero, monte mediterráneo.'],['vino','Queso al vino tinto','Corteza bañada en vino tinto.']]],
+ ['Con carácter',[['mojo','Queso al mojo picón','Mojo picón canario, picante suave.'],['pimenton','Queso al pimentón','Ahumado y ligeramente dulce.'],['ajo','Queso de ajo negro','Dulce y profundo, sin picor.']]],
+ ['Frutal',[['frambuesa','Queso con frambuesa','Fresco, dulce y ácido.']]]];
+const QALL=QS.flatMap(c=>c[1]),qname=id=>(QALL.find(q=>q[0]===id)||[])[1]||id;
+const QPRE=[['Clásica',['semi','curado','payoyo','idiaz','torta']],['Gourmet',['trufa','torta','idiaz','ajo','vino','payoyo']],['Mediterránea',['romero','pimenton','mojo','frambuesa','semi','curado']]];
+let QTMP=null;
 const LIM={adults:[1,300],kids:[0,100],mon:[1,8],animh:[1,8],barh:[1,6],barpax:[1,300],tix:[0,1000]};
-const S={menu:'m1',adults:40,kids:0,anim:false,mon:2,animh:3,magia:false,chuches:false,stands:{},barra:false,barh:1,barpax:40,tix:0,ph:{},vari:{glitter:0,horaloca:0},bg:null};
+const S={menu:'m1',adults:40,kids:0,anim:false,mon:2,animh:3,magia:false,chuches:false,stands:{},barra:false,barh:1,barpax:40,tix:0,ph:{},vari:{glitter:0,horaloca:0},quesos:[]};
 const def=JSON.stringify(S);
 try{const s=localStorage.getItem('majumi-presupuesto');if(s)Object.assign(S,JSON.parse(s))}catch(e){}
 const $=id=>document.getElementById(id);
 
 $('menus').innerHTML=MENUS.map(m=>`<button class="mc" data-m="${m.id}"><span class="chk">Elegido</span><div class="top"><div><div class="tag">${m.tag}</div><h3>${m.name}</h3></div><div class="price">${m.p} €<small>por persona</small></div></div><ol>${m.secs.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('')}</ol></button>`).join('');
-$('standl').innerHTML=STANDS.map(s=>`<button class="st" data-s="${s.id}"><div class="im"><span class="badge">Añadido</span><img src="img/st_${s.id}.jpg" alt="${s.name} en Majumi Beach" loading="lazy"></div><div><h3>${s.name}</h3><p>${s.d}</p><div class="srow"><span class="add">Añadir</span><span class="price">${s.p} €</span></div></div></button>`).join('');
+$('standl').innerHTML=STANDS.map(s=>`<button class="st" data-s="${s.id}"><div class="im"><span class="badge">Añadido</span><img src="img/st_${s.id}.jpg" alt="${s.name} en Majumi Beach" loading="lazy"></div><div><h3>${s.name}</h3><p>${s.d}</p>${s.id==='quesos'?'<p class="qsel" id="qsel"></p>':''}<div class="srow"><span class="add">Añadir</span><span class="price">${s.p} €</span></div></div></button>`).join('');
 $('photo').innerHTML=PH.map(p=>`<div class="ph" data-p="${p.id}" role="button" tabindex="0"><img src="img/${p.img}.jpg" alt="${p.name}" loading="lazy"><div class="in"><h3>${p.name}</h3><ul>${p.li.map(l=>`<li>${l}</li>`).join('')}</ul>${p.var?`<div class="seg">${p.var.map((v,i)=>`<button data-v="${p.id}:${i}">${v[0]} · ${v[1]} €</button>`).join('')}</div>`:''}<div class="row"><span class="add">Añadir</span><span class="price" data-pp="${p.id}"></span></div></div></div>`).join('');
-$('bgs').innerHTML=BGS.map(b=>`<button class="bg" data-b="${b[0]}"><img src="img/${b[0]}.jpg" alt="${b[1]}" loading="lazy"><span>${b[1]}</span></button>`).join('');
 document.querySelectorAll('.step').forEach(el=>{const k=el.dataset.k;el.innerHTML=`<button aria-label="Menos" data-d="-1">−</button><output id="o-${k}"></output><button aria-label="Más" data-d="1">+</button>`;
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const st=k==='tix'?5:1,old=S[k];S[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],S[k]+st*+b.dataset.d));if(k==='adults'&&S.barpax===old)S.barpax=S[k];render()})});
 
@@ -471,13 +510,12 @@ function calc(){
  if(S.kids)L.push(['Menú infantil',`${S.kids} × 25 € · bandeja con fingers de rosada o pollo, patatas, 3 croquetas y bebida`,S.kids*25]);
  if(S.anim)L.push(['Animación infantil',`${S.mon} monitor${S.mon>1?'es':''} × ${S.animh} h × 65 €`,S.mon*S.animh*65]);
  if(S.magia)L.push(['Show de magia','',350]);
- STANDS.filter(s=>S.stands[s.id]).forEach(s=>L.push([s.name,'',s.p]));
+ STANDS.filter(s=>S.stands[s.id]).forEach(s=>L.push([s.name,s.id==='quesos'&&S.quesos.length?S.quesos.map(qname).join(', '):'',s.p]));
  if(S.barra)L.push(['Barra libre',`${S.barpax} pax × 10 € + ${S.barh} h × 450 €`,S.barpax*10+S.barh*450]);
  if(S.tix)L.push(['Tickets de bebida',`${S.tix} × 10 €`,S.tix*10]);
  const combo=S.ph.premium&&S.ph.p360;
  if(combo)L.push(['Fotomatón premium + Plataforma 360','Pack combinado',950]);
  PH.filter(p=>S.ph[p.id]&&!(combo&&(p.id==='premium'||p.id==='p360'))).forEach(p=>L.push([p.name,p.var?p.var[S.vari[p.id]][0]:'',phPrice(p.id)]));
- if(S.bg)L.push(['Estilo de photocall',BGS.find(b=>b[0]===S.bg)[1],null,'Con Photoqueen']);
   if(S.chuches)L.push(['Mesa de chuches','Con nuestra proveedora',null,'Presupuesto aparte']);
  return L;
 }
@@ -496,14 +534,43 @@ function sendLead(pdf){
  const body=JSON.stringify({action:'lead',lead});if(body===lastSent&&!pdf)return;lastSent=body;
  fetch(window.MAJUMI_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{lastSent=''});
 }
+function openQ(){
+ QTMP=(S.quesos||[]).slice();$('qp').hidden=false;$('qdel').hidden=!S.stands.quesos;
+ if(!$('q-nom').value)$('q-nom').value=(C&&C.nombre)||S.qnom||'';
+ $('qpre').innerHTML='<span>¿Dudas? Empieza por una idea:</span>'+QPRE.map((p,i)=>`<button type="button" data-qpre="${i}">${p[0]}</button>`).join('')+'<button type="button" data-qpre="x">Borrar</button>';
+ drawQ();$('qp').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function drawQ(){
+ const n=QTMP.length;
+ $('qgrid').innerHTML=QS.map(c=>`<div class="qcat">${c[0].toUpperCase()}</div><div class="qg">${c[1].map(q=>{const on=QTMP.includes(q[0]);return `<button type="button" class="qb" data-qq="${q[0]}" aria-pressed="${on}" ${!on&&n>=6?'disabled':''}><span class="bx"></span><span><b>${q[1]}</b><small>${q[2]}</small></span></button>`}).join('')}</div>`).join('');
+ $('qdots').innerHTML=[0,1,2,3,4,5].map(i=>`<i class="${i<n?'on':''}"></i>`).join('');
+ $('qcnt').textContent=`${n} de 6`+(n<5?` · faltan ${5-n}`:'');
+}
+function closeQ(){$('qp').hidden=true;QTMP=null;document.querySelector('[data-s=quesos]').scrollIntoView({behavior:'smooth',block:'center'})}
+function sendStand(){
+ if(!window.MAJUMI_API)return;
+ const st={id:LID,nombre:S.qnom,stands:STANDS.filter(x=>S.stands[x.id]).map(x=>x.name).join(', '),quesos:S.quesos.map(qname).join(', '),total:STANDS.filter(x=>S.stands[x.id]).reduce((a,x)=>a+x.p,0),evento:C?C.evento:'',fecha:C?C.fecha:'',telefono:C?C.tel:''};
+ fetch(window.MAJUMI_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stand',stand:st})}).catch(()=>{});
+}
+$('qok').onclick=()=>{
+ const nm=$('q-nom').value.trim();
+ if(QTMP.length<5){$('qmsg').textContent=`Elige ${5-QTMP.length} queso${5-QTMP.length>1?'s':''} más (mínimo 5).`;return}
+ if(nm.length<2){$('q-nom').setAttribute('aria-invalid','true');$('qmsg').textContent='Escribe tu nombre para guardar la selección.';$('q-nom').focus();return}
+ $('q-nom').removeAttribute('aria-invalid');
+ S.quesos=QTMP.slice();S.qnom=nm;S.stands.quesos=true;
+ if(!$('f-nombre').value)$('f-nombre').value=nm;
+ render();sendStand();closeQ();
+};
+$('qcancel').onclick=closeQ;
+$('qdel').onclick=()=>{S.stands.quesos=false;S.quesos=[];render();closeQ()};
 function render(){
  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.menu));
- document.querySelectorAll('[data-s]').forEach(b=>{b.setAttribute('aria-pressed',!!S.stands[b.dataset.s]);b.querySelector('.add').textContent=S.stands[b.dataset.s]?'Añadido':'Añadir'});
+ document.querySelectorAll('[data-s]').forEach(b=>{const id=b.dataset.s,on=!!S.stands[id];b.setAttribute('aria-pressed',on);b.querySelector('.add').textContent=id==='quesos'?(on?'Añadido · editar':'Elegir quesos'):(on?'Añadido':'Añadir')});
+ $('qsel').textContent=S.stands.quesos&&S.quesos.length?S.quesos.map(qname).join(' · '):'';
  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!S[b.dataset.t]));
  document.querySelectorAll('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',!!S.ph[b.dataset.p]);b.querySelector('.add').textContent=S.ph[b.dataset.p]?'Añadido':'Añadir'});
  document.querySelectorAll('[data-v]').forEach(b=>{const[id,i]=b.dataset.v.split(':');b.setAttribute('aria-pressed',!!S.ph[id]&&S.vari[id]==+i)});
  document.querySelectorAll('[data-pp]').forEach(e=>e.textContent=eur(phPrice(e.dataset.pp)));
- document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',S.bg===b.dataset.b));
  for(const k in LIM){const o=$('o-'+k);if(o)o.textContent=S[k]}
  $('animsub').style.opacity=S.anim?1:.45;
  $('barcalc').innerHTML=`${S.barpax} personas × 10 € = ${eur(S.barpax*10)} + ${S.barh} h × 450 € = ${eur(S.barh*450)}<br><b>Barra libre: ${eur(S.barpax*10+S.barh*450)}</b>${S.barra?'':' · sin añadir'}`;
@@ -523,10 +590,11 @@ function render(){
 document.addEventListener('click',e=>{
  const v=e.target.closest('[data-v]');if(v){const[id,i]=v.dataset.v.split(':');S.vari[id]=+i;S.ph[id]=true;render();return}
  const m=e.target.closest('[data-m]');if(m){S.menu=m.dataset.m;render();return}
- const s=e.target.closest('[data-s]');if(s){S.stands[s.dataset.s]=!S.stands[s.dataset.s];render();return}
+ const s=e.target.closest('[data-s]');if(s){if(s.dataset.s==='quesos'){openQ();return}S.stands[s.dataset.s]=!S.stands[s.dataset.s];render();return}
+ const qb=e.target.closest('[data-qq]');if(qb&&!qb.disabled){const i=QTMP.indexOf(qb.dataset.qq);if(i>=0)QTMP.splice(i,1);else if(QTMP.length<6)QTMP.push(qb.dataset.qq);$('qmsg').textContent='';drawQ();return}
+ const qp=e.target.closest('[data-qpre]');if(qp){QTMP=qp.dataset.qpre==='x'?[]:QPRE[+qp.dataset.qpre][1].slice();$('qmsg').textContent=qp.dataset.qpre==='x'?'':'Selección cargada. Cambia los quesos que quieras.';drawQ();return}
  const t=e.target.closest('[data-t]');if(t){S[t.dataset.t]=!S[t.dataset.t];render();return}
  const p=e.target.closest('[data-p]');if(p){S.ph[p.dataset.p]=!S.ph[p.dataset.p];render();return}
- const b=e.target.closest('[data-b]');if(b){S.bg=S.bg===b.dataset.b?null:b.dataset.b;render();return}
 });
 document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('.ph[data-p]');if(p&&(e.key==='Enter'||e.key===' ')&&e.target===p){e.preventDefault();p.click()}});
 $('reset').onclick=()=>{Object.assign(S,JSON.parse(def));render()};
@@ -560,11 +628,10 @@ function pdfHTML(){
  P.push(page(mesa,++no));
  // celebración cards
  const cards=[];
- STANDS.filter(s=>S.stands[s.id]).forEach(s=>cards.push([`img/st_${s.id}.jpg`,s.name,s.d,'Montado en nuestras cabañas',s.p]));
+ STANDS.filter(s=>S.stands[s.id]).forEach(s=>cards.push([`img/st_${s.id}.jpg`,s.name,s.id==='quesos'&&S.quesos.length?'Quesos elegidos: '+S.quesos.map(qname).join(', ')+'. Surtido de mermeladas, picos y tostas, frutos secos y uvas incluidos.':s.d,'Montado en nuestras cabañas',s.p]));
  const combo=S.ph.premium&&S.ph.p360;
  if(combo)cards.push(['img/premium.jpg','Fotomatón premium + Plataforma 360',PHD.premium+' Vídeos 360 con descarga por QR.','Pack combinado · antes '+eur(1050),950]);
  PH.filter(p=>S.ph[p.id]&&!(combo&&(p.id==='premium'||p.id==='p360'))).forEach(p=>cards.push([`img/${p.img}.jpg`,p.name+(p.var?' · '+p.var[S.vari[p.id]][0].toLowerCase():''),PHD[p.id],'Photoqueen Málaga',phPrice(p.id)]));
- if(S.bg){const b=BGS.find(x=>x[0]===S.bg);cards.push([`img/${b[0]}.jpg`,'Photocall · '+b[1],'Fondo elegido para las fotos. Se concreta con Photoqueen al cerrar el servicio.','Photoqueen Málaga',null])}
  for(let i=0;i<cards.length;i+=3){
   const h=i?head('EXPERIENCIA'):head('EXPERIENCIA',R(),'La celebración','Lo que has elegido para que la tarde sea redonda: aperitivo frente al mar y recuerdos para toda la familia.');
   P.push(page(h+cards.slice(i,i+3).map(c=>`<div class="q-card"><img src="${c[0]}" alt=""><div class="q-ct"><h3>${esc(c[1])}</h3><p>${esc(c[2])}</p><div class="q-rw"><span>${esc(c[3])}</span>${c[4]==null?'<em>Incluido en el servicio</em>':`<b>${eur(c[4])}</b>`}</div></div></div>`).join(''),++no));
@@ -592,25 +659,9 @@ function pdfHTML(){
 const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 async function makePDF(){
  if(!C){$('resumen').scrollIntoView({behavior:'smooth'});return}
- const btn=$('pdf'),msg=$('copied');btn.disabled=true;const old=btn.textContent;btn.textContent='Generando PDF…';msg.textContent='';
- const root=document.createElement('div');root.id='qroot';root.innerHTML=pdfHTML();document.body.appendChild(root);
- try{
-  if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  await document.fonts.ready;
-  await Promise.all([...root.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-  const pgs=root.querySelectorAll('.q-pg');
-  for(let i=0;i<pgs.length;i++){
-   btn.textContent=`Generando PDF… ${i+1}/${pgs.length}`;
-   const c=await html2canvas(pgs[i],{scale:2,useCORS:true,backgroundColor:null,logging:false});
-   if(i)doc.addPage();
-   doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST');
-  }
-  const fn=`Presupuesto ${C.evento} - ${C.nombre} - Majumi`.replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim();doc.save(fn+'.pdf');sendLead(true);
-  msg.textContent='PDF descargado';
- }catch(e){msg.textContent='No se pudo generar el PDF. Revisa la conexión e inténtalo de nuevo.'}
- finally{root.remove();btn.disabled=false;btn.textContent=old}
+ const btn=$('pdf');btn.disabled=true;$('copied').textContent='';
+ const ok=await window.MajumiPDF.make(pdfHTML(),`Presupuesto ${C.evento} - ${C.nombre} - Majumi`);
+ btn.disabled=false;if(ok)sendLead(true);
 }
 $('pdf').onclick=makePDF;
 {const d=new Date();$('f-fecha').min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -620,7 +671,7 @@ $('dform').addEventListener('submit',e=>{e.preventDefault();
  ['f-nombre','f-tel','f-evento','f-fecha'].forEach(id=>$(id).setAttribute('aria-invalid',bad.includes(id)));
  if(bad.length){$('ferr').textContent=bad.includes('f-tel')&&bad.length===1?'Revisa el teléfono: necesitamos al menos 9 cifras.':'Completa tu nombre, teléfono, el título y la fecha del evento.';$(bad[0]).focus();return}
  $('ferr').textContent='';C=v;try{localStorage.setItem('majumi-cliente',JSON.stringify(C))}catch(err){}
- render();clearTimeout(sendT);sendLead(false);$('resumen').scrollIntoView({behavior:'smooth'});
+ render();clearTimeout(sendT);sendLead(false);if(S.stands.quesos)sendStand();$('resumen').scrollIntoView({behavior:'smooth'});
 });
 $('edit').onclick=()=>{if(C){$('f-nombre').value=C.nombre;$('f-tel').value=C.tel;$('f-evento').value=C.evento;$('f-fecha').value=C.fecha||'';$('f-com').value=C.com||''}C=null;render();$('f-nombre').focus()};
 

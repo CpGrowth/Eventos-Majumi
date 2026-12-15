@@ -298,6 +298,7 @@ button{cursor:pointer}
 <div id="qmeasure"></div>
 
 <script src="../config.js"></script>
+<script src="../pdf.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -498,19 +499,9 @@ new ResizeObserver(()=>{if(G)drawPreview()}).observe($('prev'));
 /* ---------- PDF ---------- */
 const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 async function makePDF(){
- const bs=[$('bPdf'),$('bPdf2')];bs.forEach(b=>{b.disabled=true});const set=t=>bs.forEach(b=>b.textContent=t);
- const root=document.createElement('div');root.id='qprint';root.innerHTML=pages().join('');document.body.appendChild(root);
- try{
-  if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  await document.fonts.ready;
-  await Promise.all([...root.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});const pg=root.querySelectorAll('.q-pg');
-  for(let i=0;i<pg.length;i++){set(`Generando ${i+1}/${pg.length}…`);const c=await html2canvas(pg[i],{scale:2,useCORS:true,backgroundColor:null,logging:false});if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST')}
-  const fn=`Presupuesto ${G.evento||'evento'}${G.cliente?' - '+G.cliente:''} - Majumi`.replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim();
-  doc.save(fn+'.pdf');
- }catch(e){$('savedmsg').textContent='No se pudo generar el PDF. Revisa la conexión.'}
- finally{root.remove();bs.forEach(b=>b.disabled=false);set('Descargar PDF')}
+ const bs=[$('bPdf'),$('bPdf2')];bs.forEach(b=>b.disabled=true);
+ await window.MajumiPDF.make(pages().join(''),`Presupuesto ${G.evento||'evento'}${G.cliente?' - '+G.cliente:''} - Majumi`);
+ bs.forEach(b=>b.disabled=false);
 }
 $('bPdf').onclick=makePDF;$('bPdf2').onclick=makePDF;
 

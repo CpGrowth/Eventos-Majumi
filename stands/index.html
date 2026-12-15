@@ -203,6 +203,7 @@ section.band{padding:clamp(30px,5vw,48px) 0;border-bottom:1px solid var(--line)}
 <div class="fb" id="fb"><div class="wrap"><div><small id="fbs">Stand de quesos</small><b id="fbt">0 de 6 quesos</b></div><a href="#s-datos">Enviar</a></div></div>
 
 <script src="../config.js"></script>
+<script src="../pdf.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -285,15 +286,8 @@ function pdfHTML(){
  ${v('com')?`<p class="p-com"><b style="font-weight:500">Notas:</b> ${v('com')}</p>`:''}</div>
  <div class="p-ft"><span>Majumi Beach · Departamento de eventos</span><span>majumibeach.com</span></div></section>`;
 }
-$('bPdf').onclick=async()=>{if(!check())return;const b=$('bPdf');b.disabled=true;b.textContent='Generando PDF…';
- const root=document.createElement('div');root.id='qprint';root.innerHTML=pdfHTML();document.body.appendChild(root);
- try{if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  await document.fonts.ready;await Promise.all([...root.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-  const c=await html2canvas(root.firstElementChild,{scale:2,useCORS:true,logging:false});const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-  doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST');
-  doc.save(`Stands Majumi - ${$('f-nom').value.trim()}`.replace(/[\\/:*?"<>|#&']/g,'')+'.pdf');$('err').textContent='';$('fine').textContent='PDF descargado. Si quieres, adjúntalo en el WhatsApp.'}
- catch(e){$('err').textContent='No se pudo generar el PDF. Revisa la conexión.'}finally{root.remove();b.disabled=false;b.textContent='Descargar PDF'}};
+$('bPdf').onclick=async()=>{if(!check())return;const b=$('bPdf');b.disabled=true;
+ await window.MajumiPDF.make(pdfHTML(),`Stands Majumi - ${$('f-nom').value.trim()}`,{selector:'.p-pg'});b.disabled=false};
 new IntersectionObserver(es=>es.forEach(en=>$('fb').classList.toggle('hide',en.isIntersecting)),{threshold:.2}).observe($('s-datos'));
 render();
 }

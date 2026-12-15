@@ -82,6 +82,7 @@ button{cursor:pointer}
  <div class="tabs" role="tablist">
   <button class="tab" role="tab" data-v="cal" aria-selected="true">Calendario</button>
   <button class="tab" role="tab" data-v="list" aria-selected="false">Solicitudes</button>
+  <button class="tab" role="tab" data-v="stands" aria-selected="false">Stands <span id="stn"></span></button>
   <div class="legend" id="legend"></div>
  </div>
 
@@ -133,6 +134,20 @@ button{cursor:pointer}
 .empty{padding:40px 20px;text-align:center;color:var(--mut);background:var(--paper);border:1px dashed var(--line);border-radius:6px}
 @media(max-width:600px){.row{grid-template-columns:58px minmax(0,1fr);gap:4px 12px}.row .tot,.row .pill{grid-column:2;justify-self:start}.row .tot{text-align:left;font-size:20px}.dt b{font-size:26px}}
 </style>
+ <style>
+.stl{display:flex;flex-direction:column;gap:8px;margin-bottom:40px}
+.sti{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cu);border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;text-align:left}
+.sti h3{font-size:22px}
+.sti p{margin:0;font-size:13.5px;color:var(--mut)}
+.sti .tot{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;color:var(--cu3);white-space:nowrap}
+.qch{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.qch span{font-size:13px;padding:4px 10px;border-radius:99px;background:#f1e2cf;color:var(--cu3)}
+.sti .lk{grid-column:1/-1;justify-self:start;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px}
+</style>
+ <section id="v-stands" hidden>
+  <p style="color:var(--mut);margin:0 0 12px">Selecciones de stand guardadas desde la web de presupuestos, la más reciente primero.</p>
+  <div class="stl" id="stl"></div>
+ </section>
  <section id="v-list" hidden>
   <div class="filters">
    <input type="search" id="q" placeholder="Buscar por nombre, teléfono o evento" aria-label="Buscar">
@@ -210,7 +225,7 @@ const phone=t=>String(t||'').replace(/[^\d+]/g,'');
 const wa=t=>{let p=phone(t).replace(/^\+/,'');if(p.length===9)p='34'+p;return 'https://wa.me/'+p};
 
 let PW='';try{PW=sessionStorage.getItem('majumi-admin')||''}catch(e){}
-let LEADS=[],YEAR=new Date().getFullYear(),VIEW='cal',FIL=new Set(),OPEN=null;
+let STANDS=[],LEADS=[],YEAR=new Date().getFullYear(),VIEW='cal',FIL=new Set(),OPEN=null;
 
 function demoData(){
  const y=new Date().getFullYear()+(new Date().getMonth()>8?1:0);
@@ -227,6 +242,9 @@ function demoData(){
  ];
 }
 
+function demoStands(){const now=Date.now();return [
+ {id:'d1',nombre:'Laura Gómez',telefono:'600 123 456',evento:'Primera Comunión de Lucía',fecha:demoData()[0].fecha,stands:'Stand de quesos, Fritura malagueña',quesos:'Torta del Casar, Queso Idiazábal ahumado, Queso de ajo negro, Queso al vino tinto, Queso payoyo, Queso al mojo picón',total:1050,creado:new Date(now-864e5).toISOString(),actualizado:new Date(now-36e5).toISOString()},
+ {id:'s9',nombre:'Marisa',telefono:'',evento:'',fecha:'',stands:'Stand de quesos',quesos:'Queso semicurado, Queso curado, Queso payoyo, Queso Idiazábal ahumado, Torta del Casar',total:500,creado:new Date(now-3*864e5).toISOString(),actualizado:new Date(now-3*864e5).toISOString()}]}
 async function api(body){
  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,password:PW})});
  const j=await r.json();
@@ -235,8 +253,8 @@ async function api(body){
 }
 async function load(){
  $('sync').textContent='Cargando…';
- if(DEMO){LEADS=demoData();$('demo').hidden=false}
- else{try{LEADS=(await api({action:'list'})).leads}catch(e){if(String(e.message)==='auth'){logout();$('lerr').textContent='La contraseña ya no es válida.';return}$('sync').textContent='No se pudo cargar. Revisa la conexión.';return}}
+ if(DEMO){LEADS=demoData();STANDS=demoStands();$('demo').hidden=false}
+ else{try{const j=await api({action:'list'});LEADS=j.leads;STANDS=j.stands||[]}catch(e){if(String(e.message)==='auth'){logout();$('lerr').textContent='La contraseña ya no es válida.';return}$('sync').textContent='No se pudo cargar. Revisa la conexión.';return}}
  const t=new Date();$('sync').textContent=`${LEADS.length} solicitudes · actualizado a las ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
  draw();
  if(OPEN){const l=LEADS.find(x=>x.id===OPEN);if(l)openLead(l)}
@@ -280,7 +298,15 @@ function drawList(){
  const L=LEADS.filter(l=>(past||l.fecha>=TODAY)&&(!FIL.size||FIL.has(l.estado))&&(!q||`${l.nombre} ${l.telefono} ${l.evento}`.toLowerCase().includes(q))).sort((a,b)=>past?b.fecha.localeCompare(a.fecha):a.fecha.localeCompare(b.fecha));
  $('rows').innerHTML=L.length?L.map(rowHTML).join(''):`<div class="empty">${LEADS.length?'No hay solicitudes con estos filtros.':'Todavía no ha llegado ninguna solicitud. Cuando alguien rellene sus datos en la web de presupuestos, aparecerá aquí y en el calendario.'}</div>`;
 }
-function draw(){kpis();drawYear();drawList()}
+function drawStands(){
+ $('stn').textContent=STANDS.length?'· '+STANDS.length:'';
+ const L=STANDS.slice().sort((a,b)=>String(b.actualizado).localeCompare(String(a.actualizado)));
+ $('stl').innerHTML=L.length?L.map(x=>{const lead=LEADS.find(l=>l.id===x.id);const d=x.actualizado?new Date(x.actualizado):null;
+  return `<div class="sti"><div><h3>${esc(x.nombre)}</h3><p>${esc(x.stands)}${x.evento?' · '+esc(x.evento):''}${x.fecha?' · '+longDate(x.fecha):''}${d?' · guardado el '+d.getDate()+' de '+MES[d.getMonth()]:''}</p></div><span class="tot">${eur(x.total)}</span>
+  ${x.quesos?`<div class="qch">${String(x.quesos).split(', ').map(q=>`<span>${esc(q)}</span>`).join('')}</div>`:''}
+  ${lead?`<button class="lk" data-lead="${esc(lead.id)}">Ver su presupuesto completo</button>`:'<p style="grid-column:1/-1;font-size:12.5px">Aún no ha enviado sus datos de presupuesto.</p>'}</div>`}).join(''):'<div class="empty">Todavía no hay selecciones de stand guardadas.</div>';
+}
+function draw(){kpis();drawYear();drawList();drawStands()}
 
 function showDrawer(title,html){
  $('dtitle').innerHTML=title;$('dbody').innerHTML=html;$('dbody').scrollTop=0;
@@ -303,6 +329,7 @@ function openLead(l){
  <div class="facts"><div class="fa big"><span>Total estimado</span><b>${eur(l.total)}</b></div><div class="fa"><span>Invitados</span><b>${l.adultos} adultos${l.ninos?` · ${l.ninos} niños`:''}</b></div><div class="fa"><span>Fecha del evento</span><b>${longDate(l.fecha)}</b></div><div class="fa"><span>PDF descargado</span><b>${l.pdf==='sí'?'Sí':'Todavía no'}</b></div></div>
  <span class="lab">Estado</span><div class="sts" id="sts">${ST.map(s=>`<button class="st" data-st="${s[0]}" style="--c:var(--${s[1]})" aria-pressed="${l.estado===s[0]}"><i class="dot" style="background:var(--${s[1]})"></i>${s[0]}</button>`).join('')}</div>
  ${l.comentario?`<span class="lab">Comentario del cliente</span><div class="com">${esc(l.comentario)}</div>`:''}
+ ${(()=>{const st=STANDS.find(x=>x.id===l.id);return st&&st.quesos?`<span class="lab">Quesos del stand</span><div class="det">${String(st.quesos).split(', ').map((q,i)=>`<div><span>${i+1}. ${esc(q)}</span><span></span></div>`).join('')}</div>`:''})()}
  <span class="lab">Lo que ha elegido</span><div class="det">${det||'<div><span>Sin detalle</span><span></span></div>'}</div>
  <label class="lab" for="notes">Notas internas</label><textarea class="notes" id="notes" placeholder="Llamadas, acuerdos, señal…">${esc(l.notas)}</textarea>
  <div class="dfoot"><button class="save" id="save">Guardar notas</button><span class="smsg" id="smsg" aria-live="polite"></span></div>
@@ -317,11 +344,12 @@ async function update(l,patch,msg){
 
 document.addEventListener('click',e=>{
  const day=e.target.closest('[data-day]');if(day){openDay(day.dataset.day);return}
+ const lk=e.target.closest('[data-lead]');if(lk){const l=LEADS.find(x=>x.id===lk.dataset.lead);if(l)openLead(l);return}
  const row=e.target.closest('.row');if(row){const l=LEADS.find(x=>x.id===row.dataset.id);if(l)openLead(l);return}
  const st=e.target.closest('[data-st]');if(st&&OPEN){const l=LEADS.find(x=>x.id===OPEN);document.querySelectorAll('#sts .st').forEach(b=>b.setAttribute('aria-pressed',b===st));update(l,{estado:st.dataset.st},'Estado guardado');return}
  if(e.target.id==='save'&&OPEN){const l=LEADS.find(x=>x.id===OPEN);update(l,{notas:$('notes').value},'Notas guardadas');return}
  const f=e.target.closest('[data-f]');if(f){FIL.has(f.dataset.f)?FIL.delete(f.dataset.f):FIL.add(f.dataset.f);drawList();return}
- const tb=e.target.closest('.tab');if(tb){VIEW=tb.dataset.v;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===tb));$('v-cal').hidden=VIEW!=='cal';$('v-list').hidden=VIEW!=='list';try{sessionStorage.setItem('majumi-view',VIEW)}catch(x){}}
+ const tb=e.target.closest('.tab');if(tb){VIEW=tb.dataset.v;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===tb));$('v-cal').hidden=VIEW!=='cal';$('v-list').hidden=VIEW!=='list';$('v-stands').hidden=VIEW!=='stands';try{sessionStorage.setItem('majumi-view',VIEW)}catch(x){}}
 });
 $('dclose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeDrawer()});
