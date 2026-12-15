@@ -37,6 +37,7 @@
     const sel = opt.selector || '.q-pg';
     const ov = overlay();
     const stage = document.createElement('div'); stage.className = 'mjp-stage'; stage.innerHTML = html;
+    stage.querySelectorAll('img').forEach(i => { i.loading = 'eager'; i.decoding = 'sync'; });
     document.body.insertBefore(stage, ov);
     const say = (t, f) => { const a = ov.querySelector('#mjp-t'); if (a) a.textContent = t; const b = ov.querySelector('#mjp-i'); if (b && f != null) b.style.width = Math.round(f * 100) + '%'; };
     try {
@@ -49,7 +50,11 @@
       const scale = isIOS ? 1.6 : 2;
       for (let i = 0; i < pages.length; i++) {
         say(`Página ${i + 1} de ${pages.length}`, (i + .5) / pages.length);
-        const c = await window.html2canvas(pages[i], { scale, useCORS: true, backgroundColor: '#f6f0e7', logging: false, scrollX: 0, scrollY: 0, windowWidth: document.documentElement.clientWidth, windowHeight: document.documentElement.clientHeight });
+        // Solo se copia al lienzo lo que va en el PDF. Si se copia la página entera, las fotos
+        // con carga diferida (loading="lazy") nunca terminan de cargar en la copia y se queda colgado.
+        const keep = el => el === stage || stage.contains(el) || el.contains(stage) || (el.closest && el.closest('head'));
+        const job = window.html2canvas(pages[i], { scale, useCORS: true, backgroundColor: '#f6f0e7', logging: false, imageTimeout: 15000, scrollX: 0, scrollY: 0, windowWidth: document.documentElement.clientWidth, windowHeight: document.documentElement.clientHeight, ignoreElements: el => !keep(el) });
+        const c = await Promise.race([job, new Promise((_, ko) => setTimeout(() => ko(new Error('timeout')), 45000))]);
         if (i) doc.addPage();
         doc.addImage(c.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
         c.width = c.height = 0;
