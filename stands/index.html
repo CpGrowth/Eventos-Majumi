@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stands gastronómicos · Majumi Beach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y sencillo, para elegir desde el móvil en un minuto. IDEA: la tabla de quesos que se monta casilla a casilla, como una comanda.
+   PICTURE: la foto real del stand de quesos a sangre arriba; debajo, los quesos como fichas que se marcan. COLOUR: mármol #121010, crema #f4ede3, cobre #b5713f.
+   TYPE: Cormorant Garamond (la carta de Majumi) + Jost. LAYOUT: una columna; selector de quesos, mermelada, datos y botón de WhatsApp fijo abajo. */
+:root{color-scheme:light;--bg:#f4ede3;--paper:#fbf7f1;--ink:#231a14;--mut:#7a6a5c;--cu:#b5713f;--cu2:#d9a679;--cu3:#8a4f27;--mar:#121010;--line:#e2d4c3;--wa:#1f8f4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;font-weight:300;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;color:#f4ede3;background:#0e0c0b;overflow:hidden}
+.hero img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:.62}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,11,.25),rgba(14,12,11,.55) 55%,#0e0c0b)}
+.hin{position:relative;z-index:1;padding:clamp(28px,6vw,56px) 0 clamp(30px,6vw,52px)}
+.hin .lg{width:62px;display:block;margin-bottom:clamp(60px,14vw,140px)}
+.kick{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--cu2);font-size:21px}
+.hero h1{font-size:clamp(40px,8vw,58px);color:#fff;margin:4px 0 10px}
+.hero p{margin:0;color:#e2d6c7;max-width:46ch}
+</style>
+<header class="hero">
+ <img class="ph" src="../img/st_quesos_hd.jpg" alt="">
+ <div class="wrap hin">
+  <img class="lg" src="../img/logo.png" alt="Majumi">
+  <div class="kick">Stands gastronómicos</div>
+  <h1>Monta tu stand de quesos</h1>
+  <p>Elige 5 o 6 quesos y tu mermelada favorita. Nosotros ponemos los frutos secos, las tostadas y las uvas. Cuando lo tengas, nos lo envías por WhatsApp.</p>
+ </div>
+</header>
+
+<style>
+section.band{padding:clamp(30px,5vw,48px) 0;border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.sh i{font-family:"Cormorant Garamond",serif;color:var(--cu);font-size:20px}
+.sh h2{font-size:clamp(30px,5vw,40px)}
+.lead{color:var(--mut);margin:0 0 18px;max-width:60ch}
+.stands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:6px;overflow:hidden;padding:0;transition:border-color .2s,box-shadow .2s}
+.st img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.st div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.st h3{font-size:22px}
+.st p{margin:0;font-size:13.5px;color:var(--mut)}
+.st .r{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:10px}
+.st .r b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:var(--cu3)}
+.st .r span{font-size:13px;color:var(--cu3)}
+.st[aria-pressed=true]{border-color:var(--cu);box-shadow:0 0 0 1px var(--cu)}
+.st[aria-pressed=true] .r span::before{content:"✓ "}
+@media(max-width:640px){.stands{grid-template-columns:1fr}.st{flex-direction:row}.st img{width:38%;aspect-ratio:auto;min-height:120px}}
+</style>
+<main>
+<section class="band" id="s-stands"><div class="wrap">
+ <div class="sh"><i>I</i><h2>Elige tus stands</h2></div>
+ <p class="lead">El de quesos lo preparas a tu gusto aquí abajo. Puedes añadir también el de sushi o el de fritura malagueña.</p>
+ <div class="stands" id="stands"></div>
+</div></section>
+
+<style>
+.ctr{position:sticky;top:0;z-index:15;background:rgba(244,237,227,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 calc(-1*max(5vw,16px)) 14px;padding:10px max(5vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--cu);display:block;transition:background .2s}
+.dots i.on{background:var(--cu)}
+.ctr b{font-weight:500}
+.ctr small{color:var(--mut);font-size:13.5px}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.pre span{font-size:13.5px;color:var(--mut);align-self:center;margin-right:4px}
+.pre button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:14px}
+.pre button:hover{border-color:var(--cu)}
+.cat{font-size:12px;letter-spacing:.16em;color:var(--cu3);font-weight:500;margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.cat::after{content:"";flex:1;height:1px;background:var(--cu2);opacity:.6}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.q{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:12px 14px;min-height:64px;transition:border-color .2s,background .2s}
+.q .bx{width:22px;height:22px;border:1.5px solid var(--cu);border-radius:5px;margin-top:2px;display:grid;place-items:center;color:#fff;font-size:14px;transition:background .2s}
+.q b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:19px;line-height:1.15}
+.q small{display:block;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+.q[aria-pressed=true]{border-color:var(--cu);background:#fdf5ec}
+.q[aria-pressed=true] .bx{background:var(--cu)}
+.q[aria-pressed=true] .bx::before{content:"✓"}
+.q:disabled{opacity:.45;cursor:not-allowed}
+.msg{min-height:1.4em;font-size:14px;color:var(--cu3);margin:10px 0 0}
+@media(max-width:600px){.qs{grid-template-columns:1fr}}
+</style>
+<section class="band" id="s-quesos"><div class="wrap">
+ <div class="sh"><i>II</i><h2>Tus quesos</h2></div>
+ <p class="lead">Marca entre 5 y 6. Lo ideal es mezclar algún clásico, uno cremoso y uno o dos con carácter.</p>
+ <div class="ctr"><div class="dots" id="dots"></div><b id="cnt">0 de 6</b><small id="cnth">Elige al menos 5</small></div>
+ <div class="pre"><span>¿Dudas? Empieza por una idea:</span><button data-pre="0">Clásica</button><button data-pre="1">Gourmet</button><button data-pre="2">Mediterránea</button><button data-pre="x">Borrar</button></div>
+ <div id="qlist"></div>
+ <p class="msg" id="qmsg" aria-live="polite"></p>
+</div></section>
+
+<style>
+.jams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jam{text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:14px;min-height:96px}
+.jam b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:22px}
+.jam small{display:block;font-size:13px;color:var(--mut);line-height:1.4}
+.jam[aria-pressed=true]{border-color:var(--cu);background:#fdf5ec;box-shadow:0 0 0 1px var(--cu)}
+.incl{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.incl span{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--mar);color:#efe5d8}
+@media(max-width:600px){.jams{grid-template-columns:1fr}.jam{min-height:0}}
+</style>
+<section class="band" id="s-jam"><div class="wrap">
+ <div class="sh"><i>III</i><h2>Tu mermelada</h2></div>
+ <p class="lead">La que más te guste, te la preparamos.</p>
+ <div class="jams" id="jams"></div>
+ <div class="incl"><span>Incluido: frutos secos tostados</span><span>Tostadas</span><span>Uvas</span><span>Mermelada</span></div>
+</div></section>
+
+<style>
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.f.full{grid-column:1/-1}
+.f input,.f textarea{font-size:16px;color:var(--ink);min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.f textarea{padding:12px 14px;min-height:80px;resize:vertical}
+.f input[aria-invalid=true]{border-color:#c4614f}
+.sum{margin-top:22px;background:var(--mar);color:#efe5d8;border-radius:8px;padding:20px 22px}
+.sum h3{font-size:26px;color:#fff;margin-bottom:8px}
+.sum ul{margin:0;padding:0;list-style:none}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(217,166,121,.25);font-size:15px}
+.sum li span:last-child{white-space:nowrap;font-family:"Cormorant Garamond",serif;font-size:19px;color:#fff}
+.sum .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:12px;border-top:1px solid rgba(217,166,121,.5)}
+.sum .tot b{font-family:"Cormorant Garamond",serif;font-size:38px;font-weight:500;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bt{min-height:52px;padding:0 24px;border-radius:99px;border:0;font-size:16px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.bt.wa{background:var(--wa);color:#fff}
+.bt.pdf{background:transparent;border:1px solid var(--cu2);color:var(--ink)}
+.bt:disabled{opacity:.6;cursor:wait}
+.err{color:#b3412f;font-size:14px;min-height:1.3em;margin:10px 0 0}
+.fine{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.g2{grid-template-columns:1fr}.bt{flex:1;justify-content:center}}
+</style>
+<section class="band" id="s-datos" style="border:0"><div class="wrap">
+ <div class="sh"><i>IV</i><h2>Tus datos y envío</h2></div>
+ <p class="lead">Para saber de qué evento es. Al pulsar el botón se abre WhatsApp con todo escrito, solo tienes que enviarlo.</p>
+ <div class="g2">
+  <label class="f full">Nombre<input id="f-nom" autocomplete="name" placeholder="Tu nombre"></label>
+  <label class="f">Teléfono<input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000"></label>
+  <label class="f">Fecha del evento<input id="f-fec" type="date"></label>
+  <label class="f full">Evento<input id="f-ev" placeholder="Ej.: Comunión de Lucía"></label>
+  <label class="f full">Algo más <span style="font-size:12px">(opcional)</span><textarea id="f-com" placeholder="Alergias, número de invitados, dudas…"></textarea></label>
+ </div>
+ <div class="sum" id="sum"></div>
+ <div class="btns"><button class="bt wa" id="bWa">Enviar por WhatsApp</button><button class="bt pdf" id="bPdf">Descargar PDF</button></div>
+ <p class="err" id="err" aria-live="polite"></p>
+ <p class="fine" id="fine"></p>
+</div></section>
+</main>
+
+<style>
+.fb{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(18,16,16,.96);color:#efe5d8;border-top:1px solid rgba(217,166,121,.4);transition:transform .3s}
+.fb.hide{transform:translateY(110%)}
+.fb .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:12px}
+.fb small{display:block;color:#a8998a;font-size:12.5px}
+.fb b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:500;color:#fff}
+.fb a{min-height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:99px;background:var(--cu);color:#fff;text-decoration:none;font-size:15px;white-space:nowrap}
+/* PDF */
+#qprint{position:fixed;left:-10000px;top:0}
+.p-pg{width:210mm;height:297mm;position:relative;overflow:hidden;background:#f6f0e7;color:#241a14;font:300 10pt/1.5 Jost,sans-serif}
+.p-top{position:relative;height:92mm;overflow:hidden;background:#0e0c0b}
+.p-top img.ph{width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:.7;display:block}
+.p-top:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,11,.1),#0e0c0b 96%)}
+.p-tt{position:absolute;left:18mm;right:18mm;bottom:9mm;z-index:1;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm}
+.p-tt img{width:17mm}
+.p-tt small{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;color:#d9a679;font-size:14pt}
+.p-tt h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:32pt;line-height:1;margin:1mm 0 0}
+.p-in{padding:9mm 18mm 0}
+.p-who{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:.25mm solid #e0d0bd;padding-bottom:5mm;margin-bottom:6mm}
+.p-who div{font-size:7.5pt;letter-spacing:.14em;color:#7c6b5c}
+.p-who b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:14pt;letter-spacing:0;color:#241a14}
+.p-cap{font-size:7pt;letter-spacing:.22em;color:#8a4f27;font-weight:500;display:flex;align-items:center;gap:3mm;margin:0 0 2mm}
+.p-cap:after{content:"";flex:1;height:.25mm;background:#d9a679;opacity:.6}
+.p-qs{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;margin-bottom:6mm}
+.p-q{display:grid;grid-template-columns:6mm 1fr;gap:2.5mm;padding:2.3mm 0;border-bottom:.2mm dotted #e0d0bd}
+.p-q span{font-family:"Cormorant Garamond",serif;font-style:italic;color:#b5713f;font-size:12pt}
+.p-q b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:12.5pt;display:block;line-height:1.1}
+.p-q i{font-style:normal;color:#7c6b5c;font-size:7.8pt;display:block;line-height:1.35}
+.p-row{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-bottom:6mm}
+.p-box{background:#efe4d6;border-left:.6mm solid #b5713f;padding:3.5mm 5mm}
+.p-box small{display:block;font-size:6.8pt;letter-spacing:.2em;color:#8a4f27;font-weight:500}
+.p-box b{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:15pt}
+.p-box p{margin:0;font-size:8.5pt;color:#5f5145}
+.p-tot{background:linear-gradient(160deg,#1e1917,#0b0908 70%);color:#efe5d8;border-radius:1.2mm;padding:5mm 7mm}
+.p-tot div{display:flex;justify-content:space-between;padding:1.8mm 0;border-bottom:.2mm solid rgba(217,166,121,.25);font-size:9pt}
+.p-tot div span:last-child{font-family:"Cormorant Garamond",serif;font-size:13pt;color:#fff}
+.p-tot .t{border:0;padding-top:3mm}.p-tot .t span:first-child{font-size:7.5pt;letter-spacing:.22em;color:#d9a679;align-self:center}
+.p-tot .t span:last-child{font-size:28pt}
+.p-com{margin-top:5mm;font-size:8.5pt;color:#5f5145;white-space:pre-line}
+.p-ft{position:absolute;left:18mm;right:18mm;bottom:11mm;display:flex;justify-content:space-between;font-size:7.5pt;color:#7c6b5c;border-top:.25mm solid #e0d0bd;padding-top:3mm}
+</style>
+<div class="fb" id="fb"><div class="wrap"><div><small id="fbs">Stand de quesos</small><b id="fbt">0 de 6 quesos</b></div><a href="#s-datos">Enviar</a></div></div>
+
+<script src="../config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const WA=(window.MAJUMI_WHATSAPP||'34711550139').replace(/\D/g,'');
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const fdate=v=>{if(!v)return '';const[y,m,d]=v.split('-').map(Number);const dt=new Date(y,m-1,d);return `${DIA[dt.getDay()]} ${d} de ${MES[m-1]} de ${y}`};
+const STANDS=[{id:'quesos',n:'Stand de quesos',p:500,img:'st_quesos.jpg',d:'5 o 6 quesos a elegir, con frutos secos, tostadas, mermelada y uvas.'},
+ {id:'sushi',n:'Stand de sushi',p:450,img:'st_sushi.jpg',d:'Nuestra cocina nikkei servida al momento en tablas de bambú.'},
+ {id:'fritura',n:'Fritura malagueña',p:550,img:'st_fritura.jpg',d:'Recién frita, en cestas de mimbre con limón y salsas caseras.'}];
+const Q=[['Clásicos',[['semi','Queso semicurado','Suave y mantecoso. Gusta a todos, también a los niños.'],['curado','Queso curado','Más seco e intenso, con su punto salino.'],['payoyo','Queso payoyo','De la Sierra de Grazalema. Sabor profundo, muy nuestro.'],['idiaz','Queso Idiazábal ahumado','De oveja, del País Vasco y Navarra, con su ahumado.']]],
+ ['Cremoso',[['torta','Torta del Casar','Cremoso por dentro, se toma a cucharadas sobre la tostada.']]],
+ ['Aromatizados',[['trufa','Queso con trufa','Aroma intenso de trufa negra.'],['romero','Queso al romero','Corteza de romero, aromas de monte mediterráneo.'],['vino','Queso al vino tinto','Corteza bañada en vino tinto, afrutado.']]],
+ ['Con carácter',[['mojo','Queso al mojo picón','Mojo picón canario en la corteza, picante suave.'],['pimenton','Queso al pimentón','Corteza de pimentón, ahumado y algo dulce.'],['ajo','Queso de ajo negro','Dulce y profundo, sin el picor del ajo crudo.']]],
+ ['Frutal',[['frambuesa','Queso con frambuesa','Fresco, con el toque dulce y ácido de la frambuesa.']]]];
+const ALL=Q.flatMap(c=>c[1]);
+const PRE=[['semi','curado','payoyo','idiaz','torta'],['trufa','torta','idiaz','ajo','vino','payoyo'],['romero','pimenton','mojo','frambuesa','semi','curado']];
+const JAMS=[['naranja','Naranja','Cítrica y fresca, muy rica con los curados.'],['higo','Higo','La clásica con queso, perfecta con el payoyo.'],['fresa','Fresa','Dulce y suave, va genial con el semicurado.']];
+const S={st:{quesos:true,sushi:false,fritura:false},q:[],jam:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('majumi-stands')||'{}'))}catch(e){}
+const F=['nom','tel','fec','ev','com'];
+try{const d=JSON.parse(localStorage.getItem('majumi-stands-d')||'{}');F.forEach(k=>{if(d[k])$('f-'+k).value=d[k]})}catch(e){}
+
+$('stands').innerHTML=STANDS.map(s=>`<button class="st" data-st="${s.id}"><img src="../img/${s.img}" alt="${s.n}"><div><h3>${s.n}</h3><p>${s.d}</p><div class="r"><b>${s.p} €</b><span>Añadir</span></div></div></button>`).join('');
+$('qlist').innerHTML=Q.map(c=>`<div class="cat">${c[0].toUpperCase()}</div><div class="qs">${c[1].map(q=>`<button class="q" data-q="${q[0]}"><span class="bx"></span><span><b>${q[1]}</b><small>${q[2]}</small></span></button>`).join('')}</div>`).join('');
+$('jams').innerHTML=JAMS.map(j=>`<button class="jam" data-j="${j[0]}"><b>${j[1]}</b><small>${j[2]}</small></button>`).join('');
+$('dots').innerHTML='<i></i>'.repeat(6);
+const qn=id=>(ALL.find(q=>q[0]===id)||[])[1];
+const chosen=()=>STANDS.filter(s=>S.st[s.id]);
+const total=()=>chosen().reduce((a,s)=>a+s.p,0);
+function render(){
+ document.querySelectorAll('[data-st]').forEach(b=>{const on=!!S.st[b.dataset.st];b.setAttribute('aria-pressed',on);b.querySelector('.r span').textContent=on?'Añadido':'Añadir'});
+ const n=S.q.length,on=!!S.st.quesos;
+ $('s-quesos').hidden=!on;$('s-jam').hidden=!on;
+ document.querySelectorAll('[data-q]').forEach(b=>{const p=S.q.includes(b.dataset.q);b.setAttribute('aria-pressed',p);b.disabled=!p&&n>=6});
+ document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<n));
+ $('cnt').textContent=`${n} de 6`;$('cnth').textContent=n<5?`Elige ${5-n} más como mínimo`:n===5?'Perfecto, puedes añadir uno más':'Tabla completa';
+ document.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',S.jam===b.dataset.j));
+ const L=chosen();
+ $('sum').innerHTML=`<h3>Tu elección</h3><ul>${L.map(s=>`<li><span>${s.n}${s.id==='quesos'&&n?`<br><small style="color:#b9a896">${S.q.map(qn).join(' · ')}${S.jam?' · Mermelada de '+JAMS.find(j=>j[0]===S.jam)[1].toLowerCase():''}</small>`:''}</span><span>${s.p} €</span></li>`).join('')||'<li><span>Aún no has elegido ningún stand</span><span></span></li>'}</ul><div class="tot"><span>Total stands</span><b>${eur(total())}</b></div>`;
+ $('fbs').textContent=on?'Stand de quesos':'Tus stands';$('fbt').textContent=on?`${n} de 6 quesos`:`${L.length} stand${L.length===1?'':'s'} · ${eur(total())}`;
+ $('fine').textContent=`Se enviará al WhatsApp de eventos (+${WA.replace(/^34(\d{3})(\d{3})(\d{3})$/,'34 $1 $2 $3')}).`;
+ try{localStorage.setItem('majumi-stands',JSON.stringify(S))}catch(e){}
+}
+document.addEventListener('click',e=>{
+ const st=e.target.closest('[data-st]');if(st){S.st[st.dataset.st]=!S.st[st.dataset.st];render();return}
+ const q=e.target.closest('[data-q]');if(q&&!q.disabled){const i=S.q.indexOf(q.dataset.q);if(i>=0)S.q.splice(i,1);else if(S.q.length<6)S.q.push(q.dataset.q);$('qmsg').textContent='';render();return}
+ const p=e.target.closest('[data-pre]');if(p){S.q=p.dataset.pre==='x'?[]:PRE[+p.dataset.pre].slice();$('qmsg').textContent=p.dataset.pre==='x'?'':'Selección cargada. Puedes cambiar los quesos que quieras.';render();return}
+ const j=e.target.closest('[data-j]');if(j){S.jam=S.jam===j.dataset.j?'':j.dataset.j;render();return}
+});
+F.forEach(k=>$('f-'+k).addEventListener('input',()=>{const d={};F.forEach(x=>d[x]=$('f-'+x).value);try{localStorage.setItem('majumi-stands-d',JSON.stringify(d))}catch(e){};$('f-'+k).removeAttribute('aria-invalid')}));
+function check(){
+ const bad=[];if(!chosen().length){$('err').textContent='Elige al menos un stand.';$('s-stands').scrollIntoView({behavior:'smooth'});return false}
+ if(S.st.quesos&&S.q.length<5){$('err').textContent=`Te faltan ${5-S.q.length} queso${5-S.q.length>1?'s':''} para el stand.`;$('s-quesos').scrollIntoView({behavior:'smooth'});return false}
+ if(S.st.quesos&&!S.jam){$('err').textContent='Elige tu mermelada.';$('s-jam').scrollIntoView({behavior:'smooth'});return false}
+ if($('f-nom').value.trim().length<2)bad.push('nom');if($('f-tel').value.replace(/\D/g,'').length<9)bad.push('tel');if(!$('f-fec').value)bad.push('fec');
+ F.forEach(k=>$('f-'+k).toggleAttribute('aria-invalid',bad.includes(k)));
+ if(bad.length){$('err').textContent='Completa tu nombre, teléfono y la fecha del evento.';$('f-'+bad[0]).focus();return false}
+ $('err').textContent='';return true;
+}
+function waText(){
+ const v=k=>$('f-'+k).value.trim();
+ const t=['Hola, soy '+v('nom')+'. Os envío mi elección de stands para '+(v('ev')||'mi evento')+' del '+fdate(v('fec'))+':',''];
+ chosen().forEach(s=>{t.push(`*${s.n}* · ${s.p} €`);if(s.id==='quesos'){S.q.forEach((q,i)=>t.push(`  ${i+1}. ${qn(q)}`));t.push('  Mermelada: '+JAMS.find(j=>j[0]===S.jam)[1])}});
+ t.push('','Total stands: '+eur(total()),'Teléfono: '+v('tel'));if(v('com'))t.push('Notas: '+v('com'));
+ return t.join('\n');
+}
+$('bWa').onclick=()=>{if(!check())return;const url=`https://wa.me/${WA}?text=${encodeURIComponent(waText())}`;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+const loadJS=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+function pdfHTML(){
+ const v=k=>esc($('f-'+k).value.trim()),qs=S.st.quesos;
+ const rows=S.q.map((id,i)=>{const q=ALL.find(x=>x[0]===id);return `<div class="p-q"><span>${i+1}</span><div><b>${q[1]}</b><i>${q[2]}</i></div></div>`}).join('');
+ return `<section class="p-pg"><div class="p-top"><img class="ph" src="../img/st_quesos_hd.jpg" alt=""><div class="p-tt"><div><small>Stands gastronómicos</small><h1>${qs?'Tu stand de quesos':'Tus stands'}</h1></div><img src="../img/logo.png" alt=""></div></div>
+ <div class="p-in"><div class="p-who"><div><b>${v('nom')}</b>${v('tel')}</div><div><b>${v('ev')||'Evento'}</b>MAJUMI BEACH</div><div><b>${fdate($('f-fec').value).split(' ').slice(1).join(' ')}</b>${fdate($('f-fec').value).split(' ')[0].toUpperCase()}</div></div>
+ ${qs?`<div class="p-cap">LOS QUESOS ELEGIDOS · ${S.q.length}</div><div class="p-qs">${rows}</div>
+ <div class="p-row"><div class="p-box"><small>MERMELADA</small><b>${JAMS.find(j=>j[0]===S.jam)[1]}</b></div><div class="p-box"><small>INCLUIDO</small><p>Frutos secos tostados, tostadas, uvas y mermelada casera</p></div></div>`:''}
+ <div class="p-cap">RESUMEN</div><div class="p-tot">${chosen().map(s=>`<div><span>${s.n}</span><span>${s.p} €</span></div>`).join('')}<div class="t"><span>TOTAL STANDS</span><span>${eur(total())}</span></div></div>
+ ${v('com')?`<p class="p-com"><b style="font-weight:500">Notas:</b> ${v('com')}</p>`:''}</div>
+ <div class="p-ft"><span>Majumi Beach · Departamento de eventos</span><span>majumibeach.com</span></div></section>`;
+}
+$('bPdf').onclick=async()=>{if(!check())return;const b=$('bPdf');b.disabled=true;b.textContent='Generando PDF…';
+ const root=document.createElement('div');root.id='qprint';root.innerHTML=pdfHTML();document.body.appendChild(root);
+ try{if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await document.fonts.ready;await Promise.all([...root.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const c=await html2canvas(root.firstElementChild,{scale:2,useCORS:true,logging:false});const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297,undefined,'FAST');
+  doc.save(`Stands Majumi - ${$('f-nom').value.trim()}`.replace(/[\\/:*?"<>|#&']/g,'')+'.pdf');$('err').textContent='';$('fine').textContent='PDF descargado. Si quieres, adjúntalo en el WhatsApp.'}
+ catch(e){$('err').textContent='No se pudo generar el PDF. Revisa la conexión.'}finally{root.remove();b.disabled=false;b.textContent='Descargar PDF'}};
+new IntersectionObserver(es=>es.forEach(en=>$('fb').classList.toggle('hide',en.isIntersecting)),{threshold:.2}).observe($('s-datos'));
+render();
+}
+</script>
+</body>
+</html>

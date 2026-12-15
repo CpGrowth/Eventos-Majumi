@@ -3,3 +3,6 @@
 // Si la dejas vacía, la web funciona igual pero no guarda las solicitudes
 // y el panel /admin se abre en modo demostración.
 window.MAJUMI_API = '';
+
+// Número de WhatsApp al que llegan las elecciones de /stands/ (con prefijo 34, sin espacios).
+window.MAJUMI_WHATSAPP = '34711550139';
