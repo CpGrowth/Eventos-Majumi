@@ -7,7 +7,7 @@ Web de eventos de Majumi Beach. Es estática (HTML, CSS y JavaScript), sin build
 | `/` | Clientes | Presupuesto interactivo genérico: menús, extras, opcionales y PDF con sus datos |
 | `/generador/` | Equipo de eventos | Generador de presupuestos a medida (menú cerrado o a la carta por momentos) con vista previa y PDF |
 | `/admin/` | Equipo de eventos | Panel CRM: solicitudes de la web, calendario del año, estados y notas |
-| `/inventario/` | Barra | Inventario de bebidas por secciones con asistente: «añade 7 barceló», «quita 2 coronas», «nuevo producto … en blancos» |
+| `/inventario/` | Barra | Inventario de bebidas con entrada por perfiles: bienvenida, inventario por categorías desplegables, valor (dónde está el dinero), Majumito (asistente) y gestión de acceso |
 
 ## Configuración
 
@@ -19,7 +19,7 @@ Web de eventos de Majumi Beach. Es estática (HTML, CSS y JavaScript), sin build
 Conectar el repositorio, rama `main`. Build command: vacío. Publish directory: `.` (ya viene en `netlify.toml`).
 
 El inventario usa una función de Netlify (`/api/inventario`) que guarda los datos en Netlify Blobs: no hay que configurar nada, Netlify instala `@netlify/blobs` solo al ver `package.json`.
-Para ponerle clave: en Netlify, Project configuration > Environment variables, crea `INVENTARIO_PIN` con la clave y vuelve a desplegar. La web la pide una vez por dispositivo.
+Acceso: la primera persona que entra crea la cuenta de administrador; desde «Gestión de acceso» invita al resto (enlace por correo o WhatsApp, caduca en 7 días). Perfiles: administrador, editor y lector. Contraseñas cifradas (scrypt) en Netlify Blobs (almacén `acceso`). Opcional: variable `AUTH_SECRET` para firmar las sesiones; si no existe se genera sola.
 Sin la función (por ejemplo abriendo el HTML en local) el inventario funciona igual pero guarda solo en ese navegador.
 
 ## Datos

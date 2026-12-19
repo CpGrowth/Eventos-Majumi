@@ -8,239 +8,203 @@
 <title>Inventario · Majumi</title>
 <link rel="icon" href="../img/logo_dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-/* VOICE: herramienta de barra, rápida y sin adornos. IDEA: la hoja de inventario de Majumi pasada a limpio, con un ayudante al lado.
-   COLOUR: mármol #121010, crema #f4ede3, papel #fbf7f1, cobre #b5713f / #d9a679 / #8a4f27. TYPE: Cormorant Garamond (títulos y cifras) + Jost (datos). */
-:root{color-scheme:light;--bg:#f4ede3;--paper:#fbf7f1;--ink:#231a14;--mut:#7a6a5c;--cu:#b5713f;--cu2:#d9a679;--cu3:#8a4f27;--mar:#121010;--line:#e2d4c3;--ok:#4c7a55;--bad:#a3402f}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Jost,system-ui,sans-serif;font-weight:300;overflow-x:clip}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cu);outline-offset:2px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* Cabecera de mármol */
-.top{position:sticky;top:0;z-index:20;color:#efe5d8;background:radial-gradient(120% 140% at 10% 0%,rgba(255,255,255,.06),transparent 55%),radial-gradient(80% 140% at 100% 100%,rgba(181,113,63,.28),transparent 60%),linear-gradient(160deg,#1d1816,#0c0a09 70%);border-bottom:1px solid rgba(217,166,121,.3)}
-.top .in{max-width:1320px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
-.brand img{height:42px;width:auto}
-.brand h1{font-size:26px;color:#fff;font-weight:500}
-.brand small{display:block;font-size:10.5px;letter-spacing:.24em;color:var(--cu2);text-transform:uppercase}
-.mes{background:transparent;border:1px solid rgba(217,166,121,.4);border-radius:6px;color:#efe5d8;padding:3px 6px;font-size:13px;color-scheme:dark}
-.kpis{display:flex;gap:18px}
-.kpi{text-align:right}
-.kpi span{display:block;font-size:10px;letter-spacing:.2em;color:#b9a896;text-transform:uppercase}
-.kpi b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:24px;color:#fff;line-height:1}
-.estado{display:flex;align-items:center;gap:6px;font-size:12px;color:#cbbcaa}
-.estado i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.estado.local i{background:var(--cu2)}.estado.err i{background:#d9776a}.estado.sync i{background:var(--cu2);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.3}}
-
-/* Disposición */
-.lay{max-width:1320px;margin:0 auto;padding:16px max(3vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
-@media (max-width:960px){.lay{grid-template-columns:1fr;padding-bottom:150px}}
-
-/* Barra de búsqueda y secciones */
-.tools{position:sticky;top:64px;z-index:10;background:var(--bg);padding:6px 0 10px;display:grid;gap:10px}
-.search{display:flex;gap:8px}
-.search input{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;font-size:15px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap;color:var(--mut)}
-.chip b{font-weight:500;color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#d9c6b2}
-.chip[aria-pressed=true] b{color:#fff}
-
-/* Secciones y productos */
-.sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
-.sh{display:flex;align-items:baseline;gap:12px;padding:14px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#fbf7f1,#f6efe5)}
-.sh h2{font-size:26px}
-.sh .n{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--cu);font-size:17px}
-.sh .st{margin-left:auto;font-size:12.5px;color:var(--mut);text-align:right}
-.sh .st b{font-weight:500;color:var(--ink)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 132px 96px 84px;gap:10px;padding:6px 16px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
-.cols span:not(:first-child){text-align:center}.cols span:last-child{text-align:right}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 132px 96px 84px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px dotted #e6d9c9}
-.row:last-child{border-bottom:0}
-.row.flash{animation:flash 1.6s ease}
-@keyframes flash{0%,40%{background:#f3dcc4}100%{background:transparent}}
-.nm{border:0;background:none;text-align:left;padding:4px 0;font-weight:400;font-size:14.5px;line-height:1.25}
-.nm:hover{color:var(--cu3)}
-.row.cero .nm{color:#9c8b79}
-.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
-.step button{width:36px;height:36px;border:0;background:none;font-size:18px;color:var(--cu3);flex:none}
-.step button:hover{background:#f4ece2}
-.step input{width:100%;border:0;text-align:center;font-weight:500;font-size:15px;padding:0;height:36px;background:none;-moz-appearance:textfield}
-.pr{position:relative}
-.pr input{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 22px 7px 8px;text-align:right;font-size:14px;height:38px;-moz-appearance:textfield}
-.pr::after{content:"€";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:13px}
-input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.tt{text-align:right;font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;color:var(--ink)}
-.tt.vacio{color:#c8b8a6;font-weight:500}
-.add{display:block;width:100%;border:0;background:none;padding:10px 16px;text-align:left;color:var(--cu3);font-size:13.5px;border-top:1px solid var(--line)}
-.add:hover{background:#f6efe5}
-.vacio-msg{padding:40px 16px;text-align:center;color:var(--mut)}
-@media (max-width:560px){
-  .cols{display:none}
-  .row{grid-template-columns:minmax(0,1fr) 96px 64px;grid-template-areas:"nm nm nm" "st pr tt";row-gap:2px;padding:7px 14px}
-  .step button,.step input{height:32px}.pr input{height:34px}.nm{padding:2px 0}
-  .nm{grid-area:nm}.step{grid-area:st;grid-column:1}.pr{grid-area:pr}.tt{grid-area:tt}
-  .step{max-width:150px}
-  .kpis{gap:12px}.kpi b{font-size:20px}
-  .brand h1{font-size:22px}.brand img{height:34px}
-  .tools{position:static}
-  .mes,.estado span{display:none}
-  .top .in{flex-wrap:nowrap;gap:10px}
-}
-
-/* Acciones */
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
-.btn{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px 14px;font-size:13.5px}
-.btn:hover{border-color:var(--cu2)}
-.btn.pri{background:var(--cu);border-color:var(--cu);color:#fff}
-.btn.pri:hover{background:var(--cu3)}
-.btn.warn{color:var(--bad)}
-
-/* Asistente */
-.bot{position:sticky;top:80px;background:var(--paper);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:calc(100vh - 100px);max-height:820px;overflow:hidden;box-shadow:0 10px 40px -20px rgba(35,26,20,.35)}
-.bh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--mar);color:#efe5d8}
-.bh h2{font-size:22px;color:#fff}
-.bh small{font-size:12px;color:#b9a896;margin-left:auto}
-.bh .x{display:none;border:0;background:none;color:#d9c6b2;font-size:22px;line-height:1;padding:0 4px}
-.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:92%;padding:9px 12px;border-radius:12px;white-space:pre-line;font-size:14px;line-height:1.4}
-.msg.yo{align-self:flex-end;background:var(--ink);color:#f1e7da;border-bottom-right-radius:4px}
-.msg.el{align-self:flex-start;background:#f1e7da;border-bottom-left-radius:4px}
-.msg.ok{background:#e4ecdf}
-.msg .ops{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.msg .ops.secs{flex-direction:row;flex-wrap:wrap}
-.msg .ops button{border:1px solid var(--cu2);background:#fff;border-radius:8px;padding:6px 10px;text-align:left;font-size:13.5px}
-.msg .ops button:hover{background:var(--cu);color:#fff;border-color:var(--cu)}
-.msg .ops button.peligro{border-color:#d9a297;color:var(--bad)}
-.msg .ops button:disabled{opacity:.45;pointer-events:none}
-.msg .undo{display:block;margin-top:6px;border:0;background:none;padding:0;color:var(--cu3);text-decoration:underline;font-size:13px}
-.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
-.sug button{border:1px dashed var(--cu2);background:none;border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--cu3)}
-.comp{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
-.comp input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;background:var(--paper)}
-.comp button{flex:none;width:46px;border-radius:10px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center}
-.comp button.send{background:var(--cu);border-color:var(--cu);color:#fff}
-.comp button.mic.on{background:#a3402f;border-color:#a3402f;color:#fff}
-.comp svg{width:20px;height:20px}
-@media (max-width:960px){
-  .bot{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;max-height:none;border-radius:16px 16px 0 0;z-index:30;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
-  .bot .log,.bot .sug{display:none}
-  .bot.open .log{display:flex;max-height:46vh}
-  .bot.open .sug{display:flex}
-  .bh{padding:8px 14px;cursor:pointer}.bh h2{font-size:19px}
-  .bot.open .bh .x{display:block}
-}
-
-/* Toast */
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#f1e7da;border-radius:10px;padding:10px 14px;font-size:14px;z-index:50;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw}
-.toast button{border:0;background:none;color:var(--cu2);text-decoration:underline;padding:0}
-@media (max-width:960px){.toast{bottom:150px}}
-
-/* Diálogos */
-dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.4)}
-dialog::backdrop{background:rgba(18,16,16,.55)}
-.dl{padding:20px}
-.dl h3{font-size:26px;margin-bottom:12px}
-.dl label{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:12px 0 4px}
-.dl input,.dl select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;font-size:15px}
-.dl .fila{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.dl .fila .btn.warn{margin-right:auto}
-.movs{max-height:60vh;overflow-y:auto;font-size:13.5px}
-.movs div{padding:7px 0;border-bottom:1px dotted var(--line);display:flex;gap:10px}
-.movs time{color:var(--mut);flex:none;width:92px;font-size:12px;padding-top:1px}
-
-/* Impresión: hoja limpia como la del PDF */
-@media print{
-  .top,.tools,.acts,.bot,.add,.toast,.step button{display:none!important}
-  body{background:#fff;font-size:10pt}
-  .lay{display:block;padding:0}
-  .print-h{display:block!important;text-align:center;margin-bottom:8mm}
-  .sec{break-inside:auto;border-radius:0;margin-bottom:6mm}
-  .row,.cols{grid-template-columns:1fr 22mm 22mm 22mm;padding:1.2mm 3mm}
-  .row{break-inside:avoid}
-  .step,.pr input{border:0;background:none}
-  .pr::after{content:"€"}
-}
-.print-h{display:none}
-.print-h h1{font-size:26pt}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 
+<!-- ============ Entrada ============ -->
+<section class="login" id="vLogin" hidden>
+  <div class="card">
+    <img src="../img/logo.png" alt="Majumi">
+    <h1 id="lgT">Inventario</h1>
+    <p class="sub" id="lgS">Entra con tu correo y tu contraseña.</p>
+    <form id="fLogin" novalidate>
+      <label class="campo" id="lgNombreC" hidden><span>Tu nombre</span><input id="lgNombre" autocomplete="name"></label>
+      <label class="campo" id="lgEmailC"><span>Correo</span><input id="lgEmail" type="email" autocomplete="email" inputmode="email"></label>
+      <label class="campo"><span>Contraseña</span><input id="lgPass" type="password" autocomplete="current-password"></label>
+      <label class="campo" id="lgPass2C" hidden><span>Repite la contraseña</span><input id="lgPass2" type="password" autocomplete="new-password"></label>
+      <p class="err" id="lgErr" role="alert"></p>
+      <button class="btn pri" id="lgBtn">Entrar</button>
+    </form>
+    <p class="nota" id="lgNota">¿No tienes acceso? Pídeselo a un administrador.</p>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<div id="app" hidden>
 <header class="top">
   <div class="in">
-    <div class="brand">
-      <img src="../img/logo.png" alt="Majumi">
-      <div><small>Majumi</small><h1>Inventario</h1></div>
+    <a class="brand" href="#/"><img src="../img/logo.png" alt=""><b>Inventario</b></a>
+    <nav class="nav" id="nav" aria-label="Secciones">
+      <a href="#/">Inicio</a>
+      <a href="#/inventario">Inventario</a>
+      <a href="#/valor">Valor</a>
+      <a href="#/majumito">Majumito</a>
+      <a href="#/acceso" data-admin>Acceso</a>
+    </nav>
+    <div class="estado" id="estado"><i></i><span>Cargando…</span></div>
+    <div class="yo">
+      <button id="yoBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="yoAv">·</span><span class="nm" id="yoNm"></span></button>
+      <div class="menu" id="yoMenu" hidden>
+        <p><b id="yoNm2"></b><span id="yoRol"></span></p>
+        <button id="bClave">Cambiar mi contraseña</button>
+        <button id="bSalir">Salir</button>
+      </div>
     </div>
-    <input class="mes" id="mes" type="month" aria-label="Mes del inventario">
-    <div class="kpis">
-      <div class="kpi"><span>Unidades</span><b id="kU">0</b></div>
-      <div class="kpi"><span>Valor s/IVA</span><b id="kV">0 €</b></div>
-    </div>
-    <div class="estado" id="estado" title=""><i></i><span>Cargando…</span></div>
   </div>
 </header>
 
-<div class="lay">
-  <main>
+<!-- Inicio -->
+<main data-vista="inicio" hidden>
+  <section class="hero">
+    <div>
+      <img src="../img/logo.png" alt="Majumi">
+      <span class="kick" id="hMes">Inventario</span>
+      <h1 id="hHola">Bienvenido</h1>
+      <p>Todo lo que hay en la barra, al día. Elige por dónde quieres empezar.</p>
+      <div class="cifras">
+        <div><span>Productos</span><b id="hP">0</b></div>
+        <div><span>Unidades</span><b id="hU">0</b></div>
+        <div><span>Valor s/IVA</span><b id="hV">0 €</b></div>
+      </div>
+    </div>
+    <a class="baja" href="#opciones" data-scroll>Elige</a>
+  </section>
+  <section class="opciones" id="opciones">
+    <div class="wrap">
+      <div class="titulo"><span class="kick">Majumi</span><h2>¿Qué quieres hacer?</h2></div>
+      <div class="tarjetas">
+        <a class="tarjeta" href="#/inventario">
+          <span class="num">01</span><h3>Entrar al inventario</h3>
+          <p>Las categorías se despliegan con sus productos dentro para contar, sumar, quitar y poner precios. Majumito te ayuda desde la barra de abajo.</p>
+          <div class="dato"><span><b id="tP">0</b> productos en <span id="tS">0</span> categorías</span><span class="ir">→</span></div>
+        </a>
+        <a class="tarjeta" href="#/valor">
+          <span class="num">02</span><h3>Ver valor</h3>
+          <p>Dónde tenemos más dinero invertido, cuánto vale cada sección y qué productos pesan más.</p>
+          <div class="dato"><span><b id="tV">0 €</b> sin IVA</span><span class="ir">→</span></div>
+        </a>
+        <a class="tarjeta oscura" href="#/majumito">
+          <span class="num">03</span><h3>Majumito</h3>
+          <p>Habla con él como con un compañero: «añade 7 barceló», «¿qué botella tenemos en más cantidad?».</p>
+          <div class="dato"><span>Tu ayudante de barra</span><span class="ir">→</span></div>
+        </a>
+        <a class="tarjeta" href="#/acceso" id="tAcceso">
+          <span class="num">04</span><h3>Gestión de acceso</h3>
+          <p>Perfiles del equipo: invita por correo, elige qué puede hacer cada uno y quita accesos.</p>
+          <div class="dato"><span id="tA">Solo administradores</span><span class="ir">→</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Inventario -->
+<main data-vista="inventario" class="v-inv" hidden>
+  <div class="wrap">
     <div class="print-h"><h1>Majumi · Inventario</h1><p id="printMes"></p></div>
+    <div class="cab">
+      <div><span class="kick">01 · Inventario</span><h1>Inventario</h1><p id="invSub">Abre una categoría para ver y editar sus productos.</p></div>
+      <label class="campo" style="margin:0"><span>Mes</span><input id="mes" type="month"></label>
+    </div>
     <div class="tools">
-      <div class="search"><input id="q" type="search" placeholder="Buscar producto…" autocomplete="off" aria-label="Buscar producto"></div>
-      <div class="chips" id="chips" role="toolbar" aria-label="Secciones"></div>
+      <input id="q" type="search" placeholder="Buscar producto…" autocomplete="off" aria-label="Buscar producto">
+      <button class="btn" id="bAbrir">Abrir todo</button>
     </div>
     <div id="lista"></div>
     <div class="acts">
-      <button class="btn pri" id="bNuevo">+ Producto</button>
+      <button class="btn pri" id="bNuevo" data-editar>+ Producto</button>
       <button class="btn" id="bCsv">Descargar Excel</button>
       <button class="btn" id="bPrint">Imprimir</button>
       <button class="btn" id="bMovs">Movimientos</button>
-      <button class="btn warn" id="bZero">Empezar inventario nuevo</button>
+      <button class="btn warn" id="bZero" data-editar>Empezar inventario nuevo</button>
     </div>
-  </main>
+  </div>
+</main>
 
-  <aside class="bot" id="bot" aria-label="Asistente">
-    <div class="bh" id="botHead">
-      <h2>Asistente</h2>
-      <small>Escribe o dicta</small>
-      <button class="x" id="botX" aria-label="Cerrar asistente">×</button>
+<!-- Valor -->
+<main data-vista="valor" hidden>
+  <div class="wrap" style="padding-bottom:60px">
+    <div class="cab"><div><span class="kick">02 · Valor</span><h1>Dónde está el dinero</h1><p>Unidades por precio sin IVA. Los productos sin precio no suman al valor.</p></div></div>
+    <div id="valor"></div>
+  </div>
+</main>
+
+<!-- Majumito -->
+<main data-vista="majumito" hidden>
+  <div class="chat">
+    <div class="chat-cab">
+      <span class="mito"><img src="../img/logo.png" alt=""></span>
+      <div><h1>Majumito</h1><p>Pídele cambios o pregúntale lo que quieras del inventario.</p></div>
     </div>
-    <div class="log" id="log" aria-live="polite"></div>
-    <div class="sug" id="sug">
-      <button>añade 7 barceló</button>
-      <button>añade este producto La Viñoa vino blanco 7 uds</button>
-      <button>quita 2 coronas</button>
-      <button>¿cuánto ron queda?</button>
-      <button>ayuda</button>
+    <div id="chatSitio" style="display:flex;flex-direction:column;min-height:0"></div>
+    <div class="chat-pie" id="chatPie"></div>
+  </div>
+</main>
+
+<!-- Acceso -->
+<main data-vista="acceso" hidden>
+  <div class="wrap" style="padding-bottom:60px">
+    <div class="cab">
+      <div><span class="kick">04 · Gestión de acceso</span><h1>Perfiles del equipo</h1><p>Invita a alguien por correo: le llega un enlace para crear su contraseña y entrar.</p></div>
+      <button class="btn pri" id="bInvitar">+ Invitar a alguien</button>
     </div>
-    <form class="comp" id="comp" autocomplete="off">
-      <input id="msg" placeholder="Ej.: añade 7 barceló" aria-label="Mensaje para el asistente" enterkeyhint="send">
-      <button type="button" class="mic" id="mic" aria-label="Dictar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-      <button class="send" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </form>
-  </aside>
+    <div id="acceso"></div>
+    <div class="panel" style="margin-top:20px">
+      <h2>Tipos de perfil</h2>
+      <div class="roles-info">
+        <div><b>Administrador</b>Todo, y además gestiona los perfiles.</div>
+        <div><b>Editor</b>Ve y cambia el inventario y los precios.</div>
+        <div><b>Lector</b>Solo ve el inventario y el valor.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Majumito en la barra inferior del inventario -->
+<div class="dock" id="dock" hidden>
+  <div class="caja">
+    <div class="dh" id="dockHead">
+      <span class="mito"><img src="../img/logo.png" alt=""></span><b>Majumito</b>
+      <small id="dockSub">Escribe o dicta: «añade 7 barceló»</small>
+      <button class="x" id="dockX" aria-label="Cerrar" hidden>×</button>
+    </div>
+    <div class="cuerpo" id="dockCuerpo"></div>
+    <div id="dockPie"></div>
+  </div>
+</div>
+</div>
+
+<!-- Piezas del chat (se mueven entre la página de Majumito y la barra inferior) -->
+<div hidden id="piezas">
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="sug" id="sug">
+    <button>añade 7 barceló</button>
+    <button>añade este producto La Viñoa vino blanco 7 uds</button>
+    <button>¿qué botella tenemos en más cantidad?</button>
+    <button>¿dónde tenemos más dinero?</button>
+    <button>quita 2 coronas</button>
+    <button>ayuda</button>
+  </div>
+  <form class="comp" id="comp" autocomplete="off">
+    <input id="msg" placeholder="Escribe a Majumito…" aria-label="Mensaje para Majumito" enterkeyhint="send">
+    <button type="button" class="mic" id="mic" aria-label="Dictar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="send" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
 </div>
 
 <div class="toast" id="toast" hidden role="status"><span></span><button hidden>Deshacer</button></div>
 
 <dialog id="dProd"><form class="dl" method="dialog" id="fProd">
   <h3 id="dpT">Producto</h3>
-  <label for="dpN">Nombre</label><input id="dpN" required>
-  <label for="dpS">Sección</label><select id="dpS"></select>
-  <label for="dpC">Cantidad</label><input id="dpC" type="text" inputmode="decimal">
-  <label for="dpP">Precio sin IVA (€)</label><input id="dpP" type="text" inputmode="decimal" placeholder="Sin precio">
+  <label class="campo"><span>Nombre</span><input id="dpN" required></label>
+  <label class="campo"><span>Categoría</span><select id="dpS"></select></label>
+  <label class="campo"><span>Cantidad</span><input id="dpC" inputmode="decimal"></label>
+  <label class="campo"><span>Precio sin IVA (€)</span><input id="dpP" inputmode="decimal" placeholder="Sin precio"></label>
   <div class="fila">
     <button type="button" class="btn warn" id="dpDel">Eliminar</button>
-    <button type="button" class="btn" value="cancel" id="dpCancel">Cancelar</button>
+    <button type="button" class="btn" id="dpCancel">Cancelar</button>
     <button class="btn pri" value="ok">Guardar</button>
   </div>
 </form></dialog>
@@ -251,467 +215,34 @@ dialog::backdrop{background:rgba(18,16,16,.55)}
   <div class="fila"><button class="btn" id="dmX">Cerrar</button></div>
 </div></dialog>
 
-<dialog id="dPin"><form class="dl" method="dialog" id="fPin">
-  <h3>Clave del inventario</h3>
-  <label for="pin">Clave</label><input id="pin" type="password" autocomplete="current-password" required>
-  <div class="fila"><button class="btn pri">Entrar</button></div>
+<dialog id="dInv"><form class="dl" id="fInv" novalidate>
+  <h3>Invitar a alguien</h3>
+  <label class="campo"><span>Nombre</span><input id="ivN" autocomplete="off"></label>
+  <label class="campo"><span>Correo</span><input id="ivE" type="email" inputmode="email" autocomplete="off"></label>
+  <label class="campo"><span>Tipo de perfil</span><select id="ivR"><option value="editor">Editor: ve y cambia el inventario</option><option value="lector">Lector: solo ve</option><option value="admin">Administrador: todo y gestiona perfiles</option></select></label>
+  <p class="err" id="ivErr" role="alert"></p>
+  <div class="fila"><button type="button" class="btn" id="ivX">Cancelar</button><button class="btn pri">Crear invitación</button></div>
 </form></dialog>
 
-<script type="module">
-import { inventarioInicial, aplicar, totales, norm, mesActual } from './nucleo.js';
-import { interpretar, AYUDA } from './asistente.js';
+<dialog id="dEnlace"><div class="dl">
+  <h3 id="deT">Invitación lista</h3>
+  <p id="deP"></p>
+  <div class="enlace"><input id="deL" readonly aria-label="Enlace de invitación"><button class="btn" id="deCopiar">Copiar</button></div>
+  <div class="fila">
+    <button class="btn" id="deX">Cerrar</button>
+    <a class="btn" id="deWa" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn pri" id="deMail">Enviar por correo</a>
+  </div>
+</div></dialog>
 
-const API = '/api/inventario';
-const LS = 'majumi-inventario';
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmt = (n, d = 2) => (Math.round((n || 0) * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: d });
-const coma = (n) => (n == null ? '' : String(n).replace('.', ','));
-const aNum = (v) => Number(String(v).trim().replace(/\s|€/g, '').replace(',', '.'));
-const eur = (n) => (n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+<dialog id="dClave"><form class="dl" id="fClave" novalidate>
+  <h3>Cambiar mi contraseña</h3>
+  <label class="campo"><span>Contraseña actual</span><input id="ckA" type="password" autocomplete="current-password"></label>
+  <label class="campo"><span>Nueva contraseña</span><input id="ckN" type="password" autocomplete="new-password"></label>
+  <p class="err" id="ckErr" role="alert"></p>
+  <div class="fila"><button type="button" class="btn" id="ckX">Cancelar</button><button class="btn pri">Guardar</button></div>
+</form></dialog>
 
-// Nombres en la hoja: mayúsculas. En pantalla: «Moet Chandon Brut Imperial».
-const SIGLAS = new Set(['JB', 'PSI', 'DYC', 'AU', 'AT', 'BN', 'VORS', 'X.O.', 'E.L.', 'P.C.', 'XO', '7UP']);
-const MENUDAS = new Set(['DE', 'DEL', 'LA', 'EL', 'Y', 'DA', 'CON', 'SIN', 'LOS', 'LAS', 'MI', 'EN']);
-const bonito = (s) => String(s).split(' ').map((w, i) => {
-  if (SIGLAS.has(w)) return w;
-  if (i > 0 && MENUDAS.has(w)) return w.toLowerCase();
-  return w.charAt(0) + w.slice(1).toLowerCase();
-}).join(' ').replace(/\((\p{L})/gu, (m, c) => '(' + c.toUpperCase());
-// En los mensajes, los nombres en mayúsculas se muestran igual que en la tabla
-const MAYUS = /[A-ZÀ-ÝÑ][A-ZÀ-ÝÑ0-9 '´.,&+()º-]{2,}/g;
-const plano = (h) => String(h).replace(MAYUS, (m) => (/[A-ZÀ-ÝÑ]{2}/.test(m) ? bonito(m) : m));
-const linea = (h) => esc(plano(h));
-
-let doc = null;
-let modo = 'cargando'; // nube | local
-let pin = localStorage.getItem(LS + '-pin') || '';
-let filtroSec = 'todo';
-let deshacer = []; // pilas de cambios inversos
-let pendiente = Promise.resolve();
-let estructura = '';
-
-/* ---------- Datos ---------- */
-async function pide(method, body) {
-  const r = await fetch(API, { method, headers: { 'content-type': 'application/json', 'x-pin': pin }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
-  if (r.status === 401) { const e = new Error('pin'); e.pin = true; throw e; }
-  const ct = r.headers.get('content-type') || '';
-  if (!r.ok || !ct.includes('json')) { const e = new Error('api ' + r.status); e.noApi = r.status === 404 || !ct.includes('json'); throw e; }
-  return r.json();
-}
-
-async function cargar() {
-  try {
-    const { doc: d } = await pide('GET');
-    modo = 'nube'; doc = d; estado('ok');
-  } catch (e) {
-    if (e.pin) return pedirPin();
-    modo = 'local';
-    doc = JSON.parse(localStorage.getItem(LS) || 'null') || inventarioInicial();
-    estado('local');
-  }
-  pintar(true);
-}
-
-function guardarLocal() { localStorage.setItem(LS, JSON.stringify(doc)); }
-
-// Aplica cambios: al instante en pantalla y luego en el servidor
-let enCurso = 0;
-function cambiar(ops, { inversos, silencio, apilar = true } = {}) {
-  ops = ops.filter(Boolean);
-  if (!ops.length) return [];
-  const inv = inversos || calculaInversos(ops);
-  const { doc: d, hechos, errores } = aplicar(doc, ops, quien());
-  doc = d;
-  if (hechos.length && apilar) deshacer.push(inv);
-  if (deshacer.length > 50) deshacer.shift();
-  pintar();
-  ops.forEach((o) => o.id && marca(o.id));
-  if (modo === 'local') guardarLocal();
-  else {
-    estado('sync');
-    enCurso++;
-    pendiente = pendiente.then(() => pide('POST', { ops, quien: quien() })
-      .then((r) => { if (--enCurso === 0) { doc = r.doc; estado('ok'); pintar(); } })
-      .catch((e) => { enCurso--; if (e.pin) pedirPin(); estado('err'); toast('No se ha podido guardar. Revisa la conexión y vuelve a intentarlo.'); }));
-  }
-  if (errores.length && !silencio) toast(errores.join(' · '));
-  return hechos;
-}
-
-function calculaInversos(ops) {
-  const inv = [];
-  for (const o of ops) {
-    const p = o.id ? doc.productos.find((x) => x.id === o.id) : null;
-    if ((o.t === 'add' || o.t === 'set') && p) inv.unshift({ t: 'set', id: p.id, n: p.cant });
-    else if (o.t === 'price' && p) inv.unshift({ t: 'price', id: p.id, p: p.precio });
-    else if (o.t === 'rename' && p) inv.unshift({ t: 'rename', id: p.id, nombre: p.nombre });
-    else if (o.t === 'del' && p) inv.unshift({ t: 'restore', producto: structuredClone(p), pos: doc.productos.indexOf(p) });
-    else if (o.t === 'new') inv.unshift({ t: 'del', id: o.id });
-    else if (o.t === 'zero') doc.productos.filter((x) => x.cant).forEach((x) => inv.unshift({ t: 'set', id: x.id, n: x.cant }));
-    else if (o.t === 'mes') inv.unshift({ t: 'mes', mes: doc.mes });
-  }
-  return inv;
-}
-
-function deshaz() {
-  const inv = deshacer.pop();
-  if (!inv) return 'No hay nada que deshacer.';
-  const hechos = cambiar(inv, { apilar: false });
-  return 'Deshecho: ' + (hechos.join(' · ') || 'listo');
-}
-
-const quien = () => localStorage.getItem(LS + '-quien') || '';
-const nuevoId = (sec, nombre) => sec + '--' + norm(nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Math.random().toString(36).slice(2, 6);
-const conIds = (ops) => ops.map((o) => (o.t === 'new' && !o.id ? { ...o, id: nuevoId(o.sec, o.nombre) } : o));
-
-/* ---------- Pintar ---------- */
-function estado(s) {
-  const el = $('#estado');
-  el.className = 'estado ' + s;
-  const t = { ok: 'Guardado', sync: 'Guardando…', err: 'Sin guardar', local: 'Solo en este dispositivo' }[s] || '';
-  el.querySelector('span').textContent = t;
-  el.title = s === 'local' ? 'No se ha encontrado el servidor: los cambios se guardan en este navegador.' : '';
-}
-
-function pintar(forzar) {
-  const t = totales(doc);
-  $('#kU').textContent = fmt(t.unidades);
-  $('#kV').textContent = eur(t.valor);
-  $('#mes').value = doc.mes || mesActual();
-  $('#printMes').textContent = 'Inventario de ' + new Date((doc.mes || mesActual()) + '-01T12:00').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-  pintaChips();
-  const est = doc.productos.map((p) => p.id + p.nombre + p.sec).join('|') + filtroSec + $('#q').value;
-  if (forzar || est !== estructura) { estructura = est; pintaLista(); }
-  else doc.productos.forEach(actualizaFila);
-  doc.secciones.forEach((s) => {
-    const el = document.querySelector(`.sec[data-sec="${s.id}"] .st`);
-    if (el) el.innerHTML = resumenSec(s.id);
-  });
-}
-
-function resumenSec(id) {
-  const t = totales(doc, id);
-  return `<b>${fmt(t.unidades)}</b> uds · <b>${eur(t.valor)}</b>`;
-}
-
-function pintaChips() {
-  const html = [`<button class="chip" data-sec="todo" aria-pressed="${filtroSec === 'todo'}">Todo</button>`]
-    .concat(doc.secciones.map((s) => {
-      const u = totales(doc, s.id).unidades;
-      return `<button class="chip" data-sec="${s.id}" aria-pressed="${filtroSec === s.id}">${esc(s.nombre)} <b>${fmt(u)}</b></button>`;
-    })).join('');
-  if ($('#chips').innerHTML !== html) $('#chips').innerHTML = html;
-}
-
-function pintaLista() {
-  const q = norm($('#q').value);
-  const palabras = q.split(' ').filter(Boolean);
-  const out = [];
-  let n = 0;
-  doc.secciones.forEach((s, i) => {
-    if (filtroSec !== 'todo' && filtroSec !== s.id) return;
-    const prods = doc.productos.filter((p) => p.sec === s.id && palabras.every((w) => norm(p.nombre).includes(w)));
-    if (q && !prods.length) return;
-    n += prods.length;
-    out.push(`<section class="sec" data-sec="${s.id}" id="s-${s.id}">
-      <div class="sh"><span class="n">${String(i + 1).padStart(2, '0')}</span><h2>${esc(s.nombre)}</h2><span class="st">${resumenSec(s.id)}</span></div>
-      <div class="cols"><span>Producto</span><span>Cantidad</span><span>Precio s/IVA</span><span>Total</span></div>
-      ${prods.map(fila).join('')}
-      ${q ? '' : `<button class="add" data-add="${s.id}">+ Añadir producto a ${esc(s.nombre)}</button>`}
-    </section>`);
-  });
-  $('#lista').innerHTML = out.join('') || `<p class="vacio-msg">No hay productos con «${esc($('#q').value)}». Puedes crearlo con el asistente: «nuevo producto ${esc($('#q').value)} en …»</p>`;
-}
-
-function fila(p) {
-  const tot = p.precio == null ? '—' : eur(p.cant * p.precio);
-  return `<div class="row${p.cant ? '' : ' cero'}" data-id="${p.id}">
-    <button class="nm" data-edit="${p.id}" title="Editar">${esc(bonito(p.nombre))}</button>
-    <div class="step"><button data-d="-1" aria-label="Quitar uno">−</button><input type="text" inputmode="decimal" value="${coma(p.cant)}" aria-label="Cantidad de ${esc(p.nombre)}" data-q><button data-d="1" aria-label="Sumar uno">+</button></div>
-    <div class="pr"><input type="text" inputmode="decimal" value="${coma(p.precio)}" placeholder="precio" aria-label="Precio sin IVA de ${esc(p.nombre)}" data-p></div>
-    <div class="tt${p.precio == null ? ' vacio' : ''}">${tot}</div>
-  </div>`;
-}
-
-function actualizaFila(p) {
-  const r = document.querySelector(`.row[data-id="${CSS.escape(p.id)}"]`);
-  if (!r) return;
-  r.classList.toggle('cero', !p.cant);
-  const qi = r.querySelector('[data-q]'), pi = r.querySelector('[data-p]');
-  if (document.activeElement !== qi && qi.value !== coma(p.cant)) qi.value = coma(p.cant);
-  if (document.activeElement !== pi && pi.value !== coma(p.precio)) pi.value = coma(p.precio);
-  const tt = r.querySelector('.tt');
-  tt.textContent = p.precio == null ? '—' : eur(p.cant * p.precio);
-  tt.classList.toggle('vacio', p.precio == null);
-}
-
-function marca(id) {
-  const r = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
-  if (!r) return;
-  r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash');
-}
-
-/* ---------- Tabla: eventos ---------- */
-$('#lista').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const row = b.closest('.row');
-  if (b.dataset.d && row) cambiar([{ t: 'add', id: row.dataset.id, n: Number(b.dataset.d) }]);
-  else if (b.dataset.edit) abreProducto(b.dataset.edit);
-  else if (b.dataset.add) abreProducto(null, b.dataset.add);
-});
-$('#lista').addEventListener('change', (e) => {
-  const row = e.target.closest('.row');
-  if (!row) return;
-  const id = row.dataset.id;
-  const v = e.target.value.trim();
-  if (e.target.matches('[data-q]')) {
-    const n = aNum(v);
-    if (v !== '' && Number.isFinite(n) && n >= 0) cambiar([{ t: 'set', id, n }]);
-    else actualizaFila(doc.productos.find((p) => p.id === id));
-  } else if (e.target.matches('[data-p]')) {
-    const n = aNum(v);
-    if (v === '' || (Number.isFinite(n) && n >= 0)) cambiar([{ t: 'price', id, p: v === '' ? null : n }]);
-    else actualizaFila(doc.productos.find((p) => p.id === id));
-  }
-});
-$('#lista').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target.matches('input')) e.target.blur();
-});
-$('#lista').addEventListener('focusin', (e) => { if (e.target.matches('input')) e.target.select(); });
-
-$('#chips').addEventListener('click', (e) => {
-  const b = e.target.closest('.chip');
-  if (!b) return;
-  filtroSec = b.dataset.sec;
-  pintar();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-$('#q').addEventListener('input', () => { if ($('#q').value) filtroSec = 'todo'; pintar(); });
-$('#mes').addEventListener('change', (e) => { if (e.target.value) cambiar([{ t: 'mes', mes: e.target.value }]); });
-
-/* ---------- Ficha de producto ---------- */
-let editando = null;
-function abreProducto(id, sec) {
-  editando = id;
-  const p = id ? doc.productos.find((x) => x.id === id) : null;
-  $('#dpT').textContent = p ? 'Editar producto' : 'Nuevo producto';
-  $('#dpS').innerHTML = doc.secciones.map((s) => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('');
-  $('#dpS').value = p ? p.sec : (sec || (filtroSec !== 'todo' ? filtroSec : doc.secciones[0].id));
-  $('#dpS').disabled = !!p;
-  $('#dpN').value = p ? p.nombre : '';
-  $('#dpC').value = p ? coma(p.cant) : '';
-  $('#dpP').value = coma(p?.precio);
-  $('#dpDel').hidden = !p;
-  $('#dProd').showModal();
-}
-$('#fProd').addEventListener('submit', (e) => {
-  if (e.submitter?.value !== 'ok') return;
-  const nombre = $('#dpN').value.trim();
-  const n = $('#dpC').value.trim() === '' ? 0 : aNum($('#dpC').value);
-  const pr = $('#dpP').value.trim() === '' ? null : aNum($('#dpP').value);
-  if (!nombre || !Number.isFinite(n) || n < 0 || (pr !== null && !(pr >= 0))) { toast('Revisa la cantidad y el precio'); return; }
-  if (!editando) {
-    const op = { t: 'new', sec: $('#dpS').value, nombre, n, p: pr, id: nuevoId($('#dpS').value, nombre) };
-    cambiar([op]);
-    toastDeshacer('Añadido: ' + bonito(nombre.toUpperCase()));
-    return;
-  }
-  const p = doc.productos.find((x) => x.id === editando);
-  const ops = [];
-  if (nombre.toUpperCase() !== p.nombre) ops.push({ t: 'rename', id: p.id, nombre });
-  if (n !== p.cant) ops.push({ t: 'set', id: p.id, n });
-  if (pr !== p.precio) ops.push({ t: 'price', id: p.id, p: pr });
-  if (ops.length) { cambiar(ops); toastDeshacer('Guardado'); }
-});
-$('#dpCancel').onclick = () => $('#dProd').close();
-$('#dpDel').onclick = () => {
-  const p = doc.productos.find((x) => x.id === editando);
-  if (!p || !confirm(`¿Eliminar ${bonito(p.nombre)} del inventario?`)) return;
-  $('#dProd').close();
-  cambiar([{ t: 'del', id: p.id }]);
-  toastDeshacer('Eliminado: ' + bonito(p.nombre));
-};
-
-/* ---------- Acciones ---------- */
-$('#bNuevo').onclick = () => abreProducto(null);
-$('#bPrint').onclick = () => window.print();
-$('#bZero').onclick = () => {
-  if (!confirm('Se ponen todas las cantidades a 0 para contar de nuevo. Los precios y productos se quedan. ¿Seguimos?\n\nConsejo: descarga antes el Excel para guardar el inventario actual.')) return;
-  cambiar([{ t: 'zero' }, { t: 'mes', mes: mesActual() }]);
-  toastDeshacer('Cantidades a 0');
-};
-$('#bCsv').onclick = () => {
-  const filas = [['Sección', 'Producto', 'Cantidad', 'Precio sin IVA', 'Total']];
-  for (const s of doc.secciones) for (const p of doc.productos.filter((x) => x.sec === s.id)) {
-    filas.push([s.nombre, p.nombre, String(p.cant).replace('.', ','), p.precio == null ? '' : String(p.precio).replace('.', ','), p.precio == null ? '' : String(Math.round(p.cant * p.precio * 100) / 100).replace('.', ',')]);
-  }
-  const t = totales(doc);
-  filas.push([], ['', 'TOTAL', String(t.unidades).replace('.', ','), '', String(t.valor).replace('.', ',')]);
-  const csv = '\ufeff' + filas.map((f) => f.map((c) => /[;"\n]/.test(c ?? '') ? '"' + String(c).replace(/"/g, '""') + '"' : (c ?? '')).join(';')).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `inventario-majumi-${doc.mes || mesActual()}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
-$('#bMovs').onclick = () => {
-  $('#movs').innerHTML = doc.log.length ? doc.log.map((l) => `<div><time>${new Date(l.ts).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time><span>${esc(l.txt)}</span></div>`).join('') : '<p>Todavía no hay movimientos.</p>';
-  $('#dMovs').showModal();
-};
-$('#dmX').onclick = () => $('#dMovs').close();
-
-/* ---------- Toast ---------- */
-let tt;
-function toast(txt, conDeshacer) {
-  const el = $('#toast');
-  el.querySelector('span').textContent = txt;
-  el.querySelector('button').hidden = !conDeshacer;
-  el.hidden = false;
-  clearTimeout(tt);
-  tt = setTimeout(() => { el.hidden = true; }, 5000);
-}
-const toastDeshacer = (txt) => toast(txt, true);
-$('#toast button').onclick = () => { toast(deshaz()); };
-
-/* ---------- Asistente ---------- */
-const log = $('#log');
-function burbuja(html, clase = 'el') {
-  const d = document.createElement('div');
-  d.className = 'msg ' + clase;
-  d.innerHTML = html;
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
-  return d;
-}
-
-function textoHechos(hechos) {
-  return hechos.map((h) => '✓ ' + linea(h)).join('\n');
-}
-
-function ejecuta(ops, origen) {
-  const hechos = cambiar(conIds(ops));
-  if (!hechos.length) return;
-  const d = burbuja(textoHechos(hechos), 'el ok');
-  const u = document.createElement('button');
-  u.className = 'undo'; u.textContent = 'Deshacer';
-  const nivel = deshacer.length;
-  u.onclick = () => { if (deshacer.length !== nivel) { burbuja('Ya has hecho otros cambios después; usa «deshacer» las veces que necesites.'); return; } burbuja(esc(deshaz())); u.remove(); };
-  d.appendChild(u);
-  if (origen) origen.querySelectorAll('button').forEach((b) => (b.disabled = true));
-  if (window.matchMedia('(max-width:960px)').matches && !$('#bot').classList.contains('open')) toast(hechos.length === 1 ? plano(hechos[0]) : hechos.length + ' cambios hechos', true);
-}
-
-function responde(texto) {
-  const res = interpretar(texto, doc);
-  if (!res.length) return;
-  const juntar = [];
-  for (const r of res) {
-    if (r.tipo === 'hacer') { juntar.push(...r.ops); continue; }
-    if (juntar.length) { ejecuta(juntar.splice(0)); }
-    if (r.tipo === 'deshacer') burbuja(esc(deshaz()));
-    else if (r.tipo === 'ayuda') burbuja(esc(AYUDA));
-    else if (r.tipo === 'resumen') {
-      const t = totales(doc);
-      const porSec = doc.secciones.map((s) => { const x = totales(doc, s.id); return `${s.nombre}: ${fmt(x.unidades)} uds · ${eur(x.valor)}`; }).join('\n');
-      burbuja(esc(`Total: ${fmt(t.unidades)} uds · ${eur(t.valor)} sin IVA${t.sinPrecio ? `\n(${t.sinPrecio === 1 ? '1 producto con unidades no tiene' : t.sinPrecio + ' productos con unidades no tienen'} precio)` : ''}\n\n${porSec}`));
-    } else if (r.tipo === 'seccion') {
-      const s = doc.secciones.find((x) => x.id === r.sec);
-      const prods = doc.productos.filter((p) => p.sec === r.sec);
-      const con = prods.filter((p) => p.cant > 0);
-      const t = totales(doc, r.sec);
-      burbuja(esc(`${s.nombre}: ${fmt(t.unidades)} uds en total · ${eur(t.valor)}\n` + (con.length ? con.map((p) => `· ${bonito(p.nombre)}: ${fmt(p.cant)}`).join('\n') : 'Todo a cero.')));
-      filtroSec = r.sec; pintar();
-    } else if (r.tipo === 'info') burbuja(linea(r.msg));
-    else if (r.tipo === 'elegir') {
-      const d = burbuja(linea(r.msg));
-      const box = document.createElement('div');
-      box.className = 'ops' + (r.opciones.every((o) => o.seccion) ? ' secs' : '');
-      r.opciones.forEach((o) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.innerHTML = linea(o.label);
-        if (o.peligro) b.className = 'peligro';
-        b.onclick = () => { if (!o.ops.length) { box.querySelectorAll('button').forEach((x) => (x.disabled = true)); burbuja('Vale, no cambio nada.'); return; } ejecuta(o.ops, box); };
-        box.appendChild(b);
-      });
-      const no = document.createElement('button');
-      no.type = 'button'; no.textContent = 'Nada, déjalo';
-      no.onclick = () => { box.querySelectorAll('button').forEach((x) => (x.disabled = true)); burbuja('Vale, no cambio nada.'); };
-      box.appendChild(no);
-      d.appendChild(box);
-      log.scrollTop = log.scrollHeight;
-    }
-  }
-  if (juntar.length) ejecuta(juntar);
-}
-
-$('#comp').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const v = $('#msg').value.trim();
-  if (!v || !doc) return;
-  burbuja(esc(v), 'yo');
-  $('#msg').value = '';
-  $('#bot').classList.add('open');
-  responde(v);
-});
-$('#sug').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  $('#msg').value = b.textContent;
-  $('#comp').requestSubmit();
-});
-$('#botHead').addEventListener('click', (e) => {
-  if (!window.matchMedia('(max-width:960px)').matches) return;
-  $('#bot').classList.toggle('open', e.target.id === 'botX' ? false : !$('#bot').classList.contains('open'));
-});
-$('#msg').addEventListener('focus', () => $('#bot').classList.add('open'));
-
-// Dictado por voz (Chrome, Safari)
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SR) {
-  const mic = $('#mic');
-  mic.hidden = false;
-  let rec = null;
-  mic.onclick = () => {
-    if (rec) { rec.stop(); return; }
-    rec = new SR();
-    rec.lang = 'es-ES'; rec.interimResults = true;
-    mic.classList.add('on');
-    rec.onresult = (ev) => {
-      const r = ev.results[ev.results.length - 1];
-      $('#msg').value = Array.from(ev.results).map((x) => x[0].transcript).join(' ');
-      if (r.isFinal) { rec.stop(); $('#comp').requestSubmit(); }
-    };
-    rec.onend = () => { mic.classList.remove('on'); rec = null; };
-    rec.onerror = () => { mic.classList.remove('on'); rec = null; };
-    rec.start();
-  };
-}
-
-/* ---------- Clave ---------- */
-function pedirPin() {
-  estado('err');
-  if (!$('#dPin').open) $('#dPin').showModal();
-}
-$('#fPin').addEventListener('submit', () => {
-  pin = $('#pin').value.trim();
-  localStorage.setItem(LS + '-pin', pin);
-  cargar();
-});
-
-/* ---------- Ver cambios de otros dispositivos ---------- */
-async function refresca() {
-  if (modo !== 'nube' || document.hidden || document.activeElement?.matches('#lista input')) return;
-  await pendiente;
-  try { const { doc: d } = await pide('GET'); if (JSON.stringify(d) !== JSON.stringify(doc)) { doc = d; pintar(); } estado('ok'); } catch { /* se reintenta luego */ }
-}
-setInterval(refresca, 20000);
-document.addEventListener('visibilitychange', refresca);
-
-burbuja('Hola. Dime qué ha entrado o salido y lo apunto. Por ejemplo: «añade 7 barceló» o «añade este producto La Viñoa vino blanco 7 uds».');
-cargar();
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

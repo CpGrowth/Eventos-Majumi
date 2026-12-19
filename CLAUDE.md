@@ -19,4 +19,7 @@ Letra: **Cormorant Garamond** (títulos y cifras) + **Jost** (texto). Logo: `img
 ## Estructura
 
 - Web estática en Netlify, rama `main`. Ver `README.md`.
-- `/inventario/`: inventario de bebidas con asistente. Datos en Netlify Blobs vía `netlify/functions/inventario.mjs`; catálogo inicial y lógica en `inventario/nucleo.js`; el asistente (sin IA externa) en `inventario/asistente.js`.
+- `/inventario/`: inventario de bebidas. Pantallas (rutas con #): inicio (bienvenida), inventario, valor, majumito, acceso.
+  - `inventario/app.js` (interfaz), `estilo.css`, `nucleo.js` (catálogo del PDF y cambios), `asistente.js` (Majumito, sin IA externa).
+  - Servidor: `netlify/functions/inventario.mjs` y `acceso.mjs`, con `netlify/lib/acceso.mjs` (perfiles, sesiones, invitaciones). Datos en Netlify Blobs.
+  - Proyecto Netlify propio: `inventario-majumi` (https://inventario-majumi.netlify.app), desplegado a mano con solo esa carpeta + `img/logo*.png`; la raíz redirige a `/inventario/`.

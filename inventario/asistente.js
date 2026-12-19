@@ -219,11 +219,40 @@ function textoOp(verbo, p, n) {
 
 // Interpreta un trozo de texto. Devuelve una respuesta:
 // { tipo: 'hacer', ops } · { tipo: 'elegir', msg, opciones: [{ label, ops }] } · { tipo: 'info', msg } · { tipo: 'deshacer' }
+function ranking(n) {
+  const mas = /\b(mas|mayor|top|ranking|mejor|max|maximo)\b/.test(n);
+  const menos = /\b(menos|menor|pocas?|pocos|se acaba|se esta acabando|casi agotad[oa]s?|bajo)\b/.test(n);
+  if (!mas && !menos) return null;
+  if (/\bseccion(es)?\b|\bcategoria/.test(n) && /(dinero|valor|vale|valen|invertido|inversion)/.test(n)) return 'secciones';
+  if (/\bseccion(es)?\b|\bcategoria/.test(n)) return 'seccionesUds';
+  if (mas && /(dinero|valor|invertido|inversion|vale mas|valen mas)/.test(n)) return 'valor';
+  if (mas && /\b(caro|cara|caros|caras|precio)\b/.test(n)) return 'precio';
+  if (menos && !mas) return 'menos';
+  if (mas && /(cantidad|unidades|stock|botellas?|tenemos|hay|producto|que mas)/.test(n)) return 'cant';
+  return null;
+}
+
 function interpretaTrozo(seg, doc, heredado) {
   const { n, verbo: v0 } = analiza(seg);
   let verbo = v0;
   if (verbo === 'deshacer' || verbo === 'ayuda') return { tipo: verbo };
   const words = lee(seg);
+
+  // Preguntas de ranking: «¿qué botella tenemos en más cantidad?», «¿dónde tenemos más dinero?»
+  const rk = ranking(n);
+  if (rk && !/\d/.test(n)) {
+    const { pistaSec } = consulta(words, new Set());
+    return { tipo: 'ranking', por: rk, sec: rk === 'secciones' ? null : pistaSec };
+  }
+  if (/\b(saludo|hola|buenas|hey|gracias)\b/.test(n) && words.length <= 4) return { tipo: 'saludo', gracias: /gracias/.test(n) };
+  if (/\bcuant[oa]s (productos|referencias|botellas distintas)\b/.test(n) && !/\d/.test(n)) {
+    const { pistaSec } = consulta(words, new Set());
+    return { tipo: 'conteo', sec: pistaSec };
+  }
+  if (/\b(dinero|invertido|inversion|valor total|cuanto vale)\b/.test(n) && !/\d/.test(n)) {
+    const { pistaSec } = consulta(words, new Set());
+    return pistaSec ? { tipo: 'seccion', sec: pistaSec } : { tipo: 'resumen' };
+  }
 
   if (verbo === 'resumen' && words.length <= 4) return { tipo: 'resumen' };
 
@@ -319,12 +348,14 @@ export function interpretar(texto, doc) {
   return out;
 }
 
-export const AYUDA = `Puedo hacer esto:
+export const AYUDA = `Soy Majumito. Puedo hacer esto:
 · «añade 7 barceló» · «han llegado 2 cajas de 24 corona»
 · «quita 2 coronas» · «vendidas 3 aperol»
 · «hay 12 tanqueray» o «barceló 12» (deja la cantidad exacta)
 · «nuevo producto Nordés Rosé en gin 6 uds»
 · «precio barceló 14,50»
 · «¿cuánto ron queda?» · «sin stock» · «resumen»
+· «¿qué botella tenemos en más cantidad?» · «¿dónde tenemos más dinero?»
+· «¿qué sección vale más?» · «¿qué se está acabando?» · «¿cuál es la más cara?»
 · «deshacer» si me he equivocado
 Puedes encadenar: «añade 7 barceló, 3 coronas y 2 aperol».`;
