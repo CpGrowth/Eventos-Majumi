@@ -348,7 +348,7 @@ export function interpretar(texto, doc) {
   return out;
 }
 
-export const AYUDA = `Soy Majumito. Puedo hacer esto:
+export const AYUDA = `Soy Mico. Puedo hacer esto:
 · «añade 7 barceló» · «han llegado 2 cajas de 24 corona»
 · «quita 2 coronas» · «vendidas 3 aperol»
 · «hay 12 tanqueray» o «barceló 12» (deja la cantidad exacta)

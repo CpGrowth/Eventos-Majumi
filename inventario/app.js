@@ -157,17 +157,17 @@ function mostrarApp() {
   $('#tAcceso').classList.toggle('bloq', yo.rol !== 'admin');
   $('#tA').textContent = yo.rol === 'admin' ? 'Invita y gestiona perfiles' : 'Solo administradores';
   document.body.classList.toggle('solo-lectura', !puedeEditar());
-  if (!$('#log').children.length) bot(`Hola, ${yo.nombre.split(' ')[0]}. Soy Majumito. Dime qué ha entrado o salido y lo apunto, o pregúntame lo que quieras del inventario. Por ejemplo: «añade 7 barceló» o «¿qué botella tenemos en más cantidad?».`);
+  if (!$('#log').children.length) bot(`Hola, ${yo.nombre.split(' ')[0]}. Soy Mico. Dime qué ha entrado o salido y lo apunto, o pregúntame lo que quieras del inventario. Por ejemplo: «añade 7 barceló» o «¿qué botella tenemos en más cantidad?».`);
   ruta();
 }
 
 /* =================== Rutas =================== */
-const VISTAS = ['inicio', 'inventario', 'valor', 'majumito', 'acceso'];
+const VISTAS = ['inicio', 'inventario', 'valor', 'mico', 'acceso'];
 function ruta() {
   if (!yo) return;
   const h = location.hash.replace(/^#\/?/, '').split('/')[0] || 'inicio';
   if (h.startsWith('invitacion')) return arranque();
-  let v = VISTAS.includes(h) ? h : 'inicio';
+  let v = VISTAS.includes(h) ? h : h === 'majumito' ? 'mico' : 'inicio';
   if (v === 'acceso' && yo.rol !== 'admin') v = 'inicio';
   const cambia = v !== vista;
   vista = v;
@@ -177,7 +177,7 @@ function ruta() {
   pintar(true);
   if (v === 'acceso') cargaAcceso();
   if (cambia) window.scrollTo(0, 0);
-  if (v === 'majumito') setTimeout(() => { $('#log').scrollTop = 1e9; if (!movil()) $('#msg').focus(); }, 30);
+  if (v === 'mico') setTimeout(() => { $('#log').scrollTop = 1e9; if (!movil()) $('#msg').focus(); }, 30);
 }
 addEventListener('hashchange', ruta);
 document.addEventListener('click', (e) => {
@@ -189,7 +189,7 @@ function colocaChat() {
   const dock = $('#dock');
   dock.hidden = vista !== 'inventario';
   document.body.classList.toggle('con-dock', vista === 'inventario');
-  if (vista === 'majumito') {
+  if (vista === 'mico') {
     $('#chatSitio').append($('#log'));
     $('#chatPie').append($('#sug'), $('#comp'));
   } else if (vista === 'inventario') {
@@ -295,7 +295,7 @@ function pintaLista() {
       ${q || !puedeEditar() ? '' : `<button class="add" data-add="${s.id}">+ Añadir producto a ${esc(s.nombre)}</button>`}
     </details>`);
   });
-  $('#lista').innerHTML = out.join('') || `<p class="vacio-msg">No hay productos con «${esc($('#q').value)}». Puedes crearlo con Majumito: «nuevo producto ${esc($('#q').value)} en …»</p>`;
+  $('#lista').innerHTML = out.join('') || `<p class="vacio-msg">No hay productos con «${esc($('#q').value)}». Puedes crearlo con Mico: «nuevo producto ${esc($('#q').value)} en …»</p>`;
   $('#bAbrir').textContent = doc.secciones.every((s) => abiertas.has(s.id)) ? 'Cerrar todo' : 'Abrir todo';
 }
 const cabSec = (id) => { const t = totales(doc, id); return `<b>${fmt(t.unidades)}</b> uds · <b>${eur(t.valor)}</b>`; };
@@ -468,7 +468,7 @@ function pintaValor() {
       <div class="kpi"><span>Con unidades</span><b>${conUds.length}</b><small>de ${doc.productos.length} productos</small></div>
       <div class="kpi"><span>Con precio</span><b>${conUds.length - sinPrecio.length}</b><small>${sinPrecio.length ? sinPrecio.length + ' con unidades sin precio' : 'todos los contados'}</small></div>
     </div>
-    ${sinPrecio.length ? `<p class="aviso">${sinPrecio.length === 1 ? 'Hay <b>1</b> producto con unidades pero sin precio, así que no suma' : `Hay <b>${sinPrecio.length}</b> productos con unidades pero sin precio, así que no suman`} al valor. <a href="#/inventario">Ponles precio en el inventario</a> o díselo a Majumito: «precio barceló 14,50».</p>` : ''}
+    ${sinPrecio.length ? `<p class="aviso">${sinPrecio.length === 1 ? 'Hay <b>1</b> producto con unidades pero sin precio, así que no suma' : `Hay <b>${sinPrecio.length}</b> productos con unidades pero sin precio, así que no suman`} al valor. <a href="#/inventario">Ponles precio en el inventario</a> o díselo a Mico: «precio barceló 14,50».</p>` : ''}
     <div class="paneles">
       <div class="panel">
         <h2>Por sección</h2><p class="sub">Toca una sección para verla en el inventario.</p>
@@ -496,7 +496,7 @@ $('#valor').addEventListener('click', (e) => {
 const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('ver'); io.unobserve(x.target); } }), { threshold: 0.15 }) : null;
 function revela() { $$('.tarjeta:not(.ver)').forEach((t, i) => { t.style.transitionDelay = (i % 2) * 90 + 'ms'; io ? io.observe(t) : t.classList.add('ver'); }); }
 
-/* =================== Majumito =================== */
+/* =================== Mico =================== */
 const log = $('#log');
 function burbuja(html, clase = 'el') {
   const d = document.createElement('div');
@@ -506,13 +506,24 @@ function burbuja(html, clase = 'el') {
   log.scrollTop = log.scrollHeight;
   return d;
 }
-const bot = (txt) => burbuja(linea(txt));
+let ultimoQuien = '';
+function burbujaMico(html, clase) {
+  if (ultimoQuien !== 'mico') {
+    const q = document.createElement('div');
+    q.className = 'quien';
+    q.innerHTML = '<span class="mito"><img src="mico.svg" alt=""></span>Mico';
+    log.appendChild(q);
+  }
+  ultimoQuien = 'mico';
+  return burbuja(html, clase);
+}
+const bot = (txt) => burbujaMico(linea(txt));
 
 function ejecuta(ops, origen) {
   if (!puedeEditar()) return bot('Tu perfil es solo de lectura: puedo contarte lo que hay, pero no cambiarlo. Pide a un administrador que te haga editor.');
   const hechos = cambiar(conIds(ops));
   if (!hechos.length) return;
-  const d = burbuja(hechos.map((h) => '✓ ' + linea(h)).join('\n'), 'el ok');
+  const d = burbujaMico(hechos.map((h) => '✓ ' + linea(h)).join('\n'), 'el ok');
   const u = document.createElement('button');
   u.className = 'undo'; u.textContent = 'Deshacer';
   const nivel = deshacer.length;
@@ -608,6 +619,7 @@ $('#comp').addEventListener('submit', (e) => {
   const v = $('#msg').value.trim();
   if (!v || !doc) return;
   burbuja(esc(v), 'yo');
+  ultimoQuien = 'yo';
   $('#msg').value = '';
   if (vista === 'inventario') abreDock(true);
   responde(v);

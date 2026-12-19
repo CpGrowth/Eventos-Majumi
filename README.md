@@ -7,7 +7,7 @@ Web de eventos de Majumi Beach. Es estática (HTML, CSS y JavaScript), sin build
 | `/` | Clientes | Presupuesto interactivo genérico: menús, extras, opcionales y PDF con sus datos |
 | `/generador/` | Equipo de eventos | Generador de presupuestos a medida (menú cerrado o a la carta por momentos) con vista previa y PDF |
 | `/admin/` | Equipo de eventos | Panel CRM: solicitudes de la web, calendario del año, estados y notas |
-| `/inventario/` | Barra | Inventario de bebidas con entrada por perfiles: bienvenida, inventario por categorías desplegables, valor (dónde está el dinero), Majumito (asistente) y gestión de acceso |
+| `/inventario/` | Barra | Inventario de bebidas con entrada por perfiles: bienvenida, inventario por categorías desplegables, valor (dónde está el dinero), Mico (asistente) y gestión de acceso |
 
 ## Configuración
 

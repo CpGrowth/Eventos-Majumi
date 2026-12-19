@@ -96,6 +96,10 @@ a{color:var(--cu3)}
 .tarjeta:hover .ir{transform:translateX(5px)}
 .tarjeta.oscura{background:var(--marble);color:#efe5d8;border-color:#2a221d}
 .tarjeta.oscura h3{color:#fff}.tarjeta.oscura p{color:#cbbcaa}.tarjeta.oscura .dato{border-color:rgba(217,166,121,.3);color:#b9a896}.tarjeta.oscura .dato b{color:#fff}
+.con-mico p,.con-mico h3{padding-right:clamp(0px,30%,180px)}
+.mico-grande{position:absolute;right:6px;top:22px;width:min(34%,170px);filter:drop-shadow(0 12px 24px rgba(0,0,0,.45));transition:transform .4s;transform:rotate(-6deg)}
+.tarjeta:hover .mico-grande{transform:rotate(4deg) translateY(-6px)}
+@media (max-width:720px){.con-mico p,.con-mico h3{padding-right:0}.con-mico h3{padding-right:96px}.mico-grande{width:96px;top:16px;right:10px}}
 .tarjeta.bloq{opacity:.55;pointer-events:none}
 
 /* ---------- Cabecera de cada sección ---------- */
@@ -184,7 +188,7 @@ button.barra:hover .bar i{background:var(--cu3)}
 .tabs button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mut)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 
-/* ---------- Majumito ---------- */
+/* ---------- Mico ---------- */
 .msg{max-width:88%;padding:9px 13px;border-radius:14px;white-space:pre-line;font-size:14.5px;line-height:1.45}
 .msg.yo{align-self:flex-end;background:var(--ink);color:#f1e7da;border-bottom-right-radius:4px}
 .msg.el{align-self:flex-start;background:#f1e7da;border-bottom-left-radius:4px}
@@ -197,8 +201,8 @@ button.barra:hover .bar i{background:var(--cu3)}
 .msg .ops button:disabled{opacity:.45;pointer-events:none}
 .msg .undo{display:block;margin-top:6px;border:0;background:none;padding:0;color:var(--cu3);text-decoration:underline;font-size:13px}
 .quien{display:flex;align-items:center;gap:8px;align-self:flex-start;font-size:12px;color:var(--mut);margin-bottom:-4px}
-.mito{width:26px;height:26px;border-radius:50%;background:var(--marble);display:grid;place-items:center;flex:none;border:1px solid var(--cu2)}
-.mito img{height:16px}
+.mito{width:28px;height:28px;border-radius:50%;background:#f1e7da;display:grid;place-items:center;flex:none;border:1px solid var(--cu2);overflow:hidden}
+.mito img{width:118%;height:118%;margin-top:6%}
 .log{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:14px}
 .sug{display:flex;gap:6px;flex-wrap:wrap}
 .sug button{border:1px dashed var(--cu2);background:none;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--cu3)}
@@ -210,16 +214,16 @@ button.barra:hover .bar i{background:var(--cu3)}
 .comp button.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .comp svg{width:20px;height:20px}
 
-/* Página de Majumito */
+/* Página de Mico */
 .chat{display:grid;grid-template-rows:auto 1fr auto;height:calc(100svh - 53px);max-width:860px;margin:0 auto;padding:0 max(3vw,12px)}
 .chat-cab{display:flex;align-items:center;gap:14px;padding:22px 0 14px;border-bottom:1px solid var(--line)}
-.chat-cab .mito{width:54px;height:54px}.chat-cab .mito img{height:32px}
+.chat-cab .mito{width:64px;height:64px}
 .chat-cab h1{font-size:38px}
 .chat-cab p{color:var(--mut);font-size:14px}
 .chat .log{padding:18px 0}
 .chat-pie{padding:10px 0 calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:10px;background:var(--bg)}
 
-/* Barra inferior con Majumito en Inventario */
+/* Barra inferior con Mico en Inventario */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none}
 .dock .caja{pointer-events:auto;max-width:860px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -14px 40px -22px rgba(35,26,20,.5);padding-bottom:env(safe-area-inset-bottom)}
 .dock .dh{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-bottom:1px solid transparent}

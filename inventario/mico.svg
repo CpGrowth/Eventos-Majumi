@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Mico">
+  <style>
+    .ojo{animation:parpadeo 5s infinite;transform-origin:center;transform-box:fill-box}
+    @keyframes parpadeo{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+    @media (prefers-reduced-motion:reduce){.ojo{animation:none}}
+  </style>
+  <!-- orejas -->
+  <circle cx="20" cy="62" r="16" fill="#b5713f"/>
+  <circle cx="100" cy="62" r="16" fill="#b5713f"/>
+  <circle cx="21" cy="62" r="9.5" fill="#f1dcc4"/>
+  <circle cx="99" cy="62" r="9.5" fill="#f1dcc4"/>
+  <!-- cabeza -->
+  <ellipse cx="60" cy="62" rx="40" ry="38" fill="#b5713f"/>
+  <!-- mechón -->
+  <path d="M55 26c-1-8 6-13 11-10-5 1-6 5-4 9 3-5 10-5 12-1-5-1-8 2-9 5z" fill="#8a4f27"/>
+  <!-- cara en forma de corazón -->
+  <path d="M60 50c-6-9-25-9-27 5-2 11 3 20 9 26 5 5 11 7 18 7s13-2 18-7c6-6 11-15 9-26-2-14-21-14-27-5z" fill="#f6e6d2"/>
+  <!-- ojos -->
+  <g class="ojo">
+    <ellipse cx="47" cy="60" rx="6.2" ry="7.2" fill="#231a14"/>
+    <circle cx="49.2" cy="57.2" r="2.4" fill="#fff"/>
+    <circle cx="45.4" cy="63" r="1.1" fill="#fff"/>
+  </g>
+  <g class="ojo">
+    <ellipse cx="73" cy="60" rx="6.2" ry="7.2" fill="#231a14"/>
+    <circle cx="75.2" cy="57.2" r="2.4" fill="#fff"/>
+    <circle cx="71.4" cy="63" r="1.1" fill="#fff"/>
+  </g>
+  <!-- mofletes -->
+  <ellipse cx="38.5" cy="72" rx="5.5" ry="3.4" fill="#e9a297" opacity=".75"/>
+  <ellipse cx="81.5" cy="72" rx="5.5" ry="3.4" fill="#e9a297" opacity=".75"/>
+  <!-- nariz y sonrisa -->
+  <ellipse cx="60" cy="70" rx="2.6" ry="1.8" fill="#8a4f27"/>
+  <path d="M53.5 75.5c2.2 3.4 4.4 4.2 6.5 2.2 2.1 2 4.3 1.2 6.5-2.2" fill="none" stroke="#8a4f27" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
