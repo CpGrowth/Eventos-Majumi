@@ -7,6 +7,7 @@ Web de eventos de Majumi Beach. Es estática (HTML, CSS y JavaScript), sin build
 | `/` | Clientes | Presupuesto interactivo genérico: menús, extras, opcionales y PDF con sus datos |
 | `/generador/` | Equipo de eventos | Generador de presupuestos a medida (menú cerrado o a la carta por momentos) con vista previa y PDF |
 | `/admin/` | Equipo de eventos | Panel CRM: solicitudes de la web, calendario del año, estados y notas |
+| `/inventario/` | Barra | Inventario de bebidas por secciones con asistente: «añade 7 barceló», «quita 2 coronas», «nuevo producto … en blancos» |
 
 ## Configuración
 
@@ -17,8 +18,13 @@ Web de eventos de Majumi Beach. Es estática (HTML, CSS y JavaScript), sin build
 
 Conectar el repositorio, rama `main`. Build command: vacío. Publish directory: `.` (ya viene en `netlify.toml`).
 
+El inventario usa una función de Netlify (`/api/inventario`) que guarda los datos en Netlify Blobs: no hay que configurar nada, Netlify instala `@netlify/blobs` solo al ver `package.json`.
+Para ponerle clave: en Netlify, Project configuration > Environment variables, crea `INVENTARIO_PIN` con la clave y vuelve a desplegar. La web la pide una vez por dispositivo.
+Sin la función (por ejemplo abriendo el HTML en local) el inventario funciona igual pero guarda solo en ese navegador.
+
 ## Datos
 
 - Las solicitudes de clientes se guardan en la hoja de Google (pestaña `Solicitudes`).
 - Los presupuestos del generador se guardan en el navegador de cada persona (Mis presupuestos).
 - Precios, menús y catálogo están en el código de `index.html` y `generador/index.html`.
+- Inventario: en Netlify Blobs (almacén `inventario`). El catálogo de partida, sacado del PDF de inventario, está en `inventario/nucleo.js`. Desde la web se descarga en Excel (CSV) y se imprime.

@@ -16,3 +16,13 @@
   for = "/google-apps-script/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/inventario/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Función que guarda el inventario (Netlify Blobs). Ruta: /api/inventario
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
