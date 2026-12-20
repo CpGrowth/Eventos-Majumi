@@ -124,7 +124,7 @@ class Doc:
     def tf(self, name, label, x, y, w, h=5.2 * mm, value="", multiline=False):
         kw = dict(fieldFlags="multiline") if multiline else {}
         self.form.textfield(name=name, tooltip=label, x=x, y=y, width=w, height=h, fontName="Helvetica",
-                            fontSize=0 if multiline else 9, borderWidth=0, fillColor=FIELD, textColor=INK,
+                            fontSize=9, borderWidth=0, fillColor=FIELD, textColor=INK,
                             value=value, forceBorder=False, **kw)
         self.c.setStrokeColor(LINE); self.c.setLineWidth(.55); self.c.line(x, y, x + w, y)
 
