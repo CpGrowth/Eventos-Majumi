@@ -166,6 +166,7 @@ button{cursor:pointer}
  <a class="ib hide-s" href="../admin/">Panel</a>
  <button class="ib hide-s" id="bList">Mis presupuestos</button>
  <button class="ib" id="bNew">Nuevo</button>
+ <button class="ib hide-s" id="bCt">Crear contrato</button>
  <button class="ib pri" id="bPdf">Descargar PDF</button>
 </div></header>
 <div class="mtabs" role="tablist"><button role="tab" data-mv="form" aria-selected="true">Datos</button><button role="tab" data-mv="prev" aria-selected="false">Vista previa</button><button id="bList2" aria-label="Mis presupuestos" style="flex:none;padding:0 14px">Guardados</button></div>
@@ -217,6 +218,7 @@ button{cursor:pointer}
 .sumbox{position:sticky;bottom:0;background:var(--mar);color:#efe5d8;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;z-index:5}
 .sumbox b{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:500;color:#fff;white-space:nowrap}
 .sumbox small{display:block;color:#a8998a;font-size:12.5px}
+.sumbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:420px){.g2{grid-template-columns:1fr}.menus{grid-template-columns:1fr}.it{grid-template-columns:minmax(0,1fr) 54px 70px 34px}.ithead{grid-template-columns:minmax(0,1fr) 54px 70px 34px}}
 </style>
 <div class="lay">
@@ -265,7 +267,7 @@ button{cursor:pointer}
     <label class="f full">Nota final<textarea data-k="nota" rows="3"></textarea></label>
    </div>
   </div>
-  <div class="sumbox"><div><small id="sumsub">Total estimado</small><b id="sumtot">0 €</b></div><button class="ib pri" id="bPdf2">Descargar PDF</button></div>
+  <div class="sumbox"><div><small id="sumsub">Total estimado</small><b id="sumtot">0 €</b></div><div class="sumbtns"><button class="ib" id="bCt2">Contrato</button><button class="ib pri" id="bPdf2">Descargar PDF</button></div></div>
  </section>
 
 <style>
@@ -294,6 +296,50 @@ button{cursor:pointer}
 </style>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Mis presupuestos"><div class="dh"><h2>Mis presupuestos</h2><button class="x" id="dclose" aria-label="Cerrar">×</button></div><div class="dl" id="dl"></div></aside>
+<style>
+.ctd{width:min(100%,520px)}
+.ctd .dl{gap:12px;padding-bottom:0}
+.ctd .card{margin:0}
+.ctd .card>h2{font-size:21px;margin-bottom:10px}
+.cts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.cts dt{color:var(--mut)}.cts dd{margin:0;text-align:right;font-weight:500}
+.ctw{background:#fdf0e3;border:1px solid var(--cu2);color:var(--cu3);border-radius:6px;padding:8px 12px;font-size:13.5px}
+.zon{display:flex;flex-wrap:wrap;gap:6px}
+.ctgo{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;display:flex;gap:8px;margin-top:auto}
+.ctgo .ib{flex:1;justify-content:center;min-height:50px;font-size:16px;color:var(--ink);border-color:var(--line)}
+.ctgo .ib.pri{color:#fff;border-color:var(--cu)}
+</style>
+<aside class="drawer ctd" id="ctd" hidden role="dialog" aria-modal="true" aria-label="Crear contrato"><div class="dh"><h2>Crear contrato</h2><button class="x" id="ctclose" aria-label="Cerrar">×</button></div>
+ <div class="dl" id="ctf">
+  <p class="hint" style="margin:0">Sale el contrato de Majumi en PDF con los datos de este presupuesto. Lo que dejes en blanco lo rellena el cliente en el mismo PDF.</p>
+  <div class="card"><h2>Del presupuesto</h2><dl class="cts" id="ctsum"></dl><div id="ctwarn"></div></div>
+  <div class="card"><h2>Zona y horario</h2>
+   <div class="f" style="margin-bottom:10px">Zona reservada<div class="zon" id="ctzon"></div></div>
+   <div class="g2">
+    <label class="f full">Otra zona o detalle <span style="font-size:12px">(opcional)</span><input data-c="zonaOtra" placeholder="Ej.: terraza exterior"></label>
+    <label class="f">Hora de inicio<input type="time" data-k2="hora"></label>
+    <label class="f">Hora de finalización<input type="time" data-c="horaFin"></label>
+    <label class="f full">Mínimo garantizado de asistentes <span style="font-size:12px">(si procede)</span><input type="number" min="0" inputmode="numeric" data-c="minimo"></label>
+   </div>
+  </div>
+  <div class="card"><h2>Cliente</h2>
+   <p class="hint">Si no los tienes, déjalos en blanco: el cliente los escribe en el PDF.</p>
+   <div class="g2">
+    <label class="f full">Nombre y apellidos / Razón social<input data-k2="cliente" autocomplete="off"></label>
+    <label class="f">DNI / NIE / CIF<input data-c="doc" autocomplete="off"></label>
+    <label class="f">Teléfono<input type="tel" data-c="tel" autocomplete="off"></label>
+    <label class="f full">Correo electrónico<input type="email" data-c="email" autocomplete="off"></label>
+    <label class="f full">Domicilio<input data-c="dom" autocomplete="off"></label>
+   </div>
+  </div>
+  <div class="card"><h2>Servicios adicionales</h2>
+   <p class="hint">Sale de los extras del presupuesto. Puedes retocar el texto.</p>
+   <label class="f full"><textarea data-c="serv" rows="3" aria-label="Servicios adicionales"></textarea></label>
+   <button class="add" id="ctreset">Volver a sacarlo del presupuesto</button>
+  </div>
+  <div class="ctgo"><button class="ib" id="ctcancel">Cancelar</button><button class="ib pri" id="ctmake">Descargar contrato</button></div>
+ </div>
+</aside>
 </div>
 <div id="qmeasure"></div>
 
@@ -505,21 +551,105 @@ async function makePDF(){
 }
 $('bPdf').onclick=makePDF;$('bPdf2').onclick=makePDF;
 
+/* ---------- Contrato ---------- */
+const ZONAS=['Salón','Pérgola','Media pérgola'];
+const num=v=>{v=Math.round((+v||0)*100)/100;const[i,d]=v.toFixed(2).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+d};
+const dmy=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+const ctBlank=()=>({zonas:[],zonaOtra:'',horaFin:'',minimo:'',doc:'',tel:'',email:'',dom:'',serv:'',servEdit:false});
+function servAuto(){
+ const t=[],it=x=>`${x.n||'Extra'}${+x.q!==1?` (${+x.q||0} × ${eur(x.p)})`:''}: ${eur((+x.q||0)*(+x.p||0))}`;
+ if(G.modo==='menu'&&G.kidsMenu&&G.ninos)t.push(`Menú infantil (${G.ninos} × ${eur(G.kidsPrice)}): ${eur(G.ninos*G.kidsPrice)}`);
+ if(G.modo==='carta')G.moms.forEach(mo=>{if(mo.it.length)t.push(`${mo.t||'Momento'}: ${eur(mo.it.reduce((a,i)=>a+(+i.q||0)*(+i.p||0),0))}`)});
+ G.extras.forEach(x=>t.push(it(x)));
+ return t.length>3?t.join(' · '):t.join('\n');
+}
+function ctPagos(){
+ const T=total(),d=G.fecha?pd(G.fecha):null;
+ const hoy=new Date();hoy.setHours(0,0,0,0);
+ const dias=d?Math.round((d-hoy)/864e5):null;
+ if(dias!==null&&dias<30)return{T,dias,todo:true,senal:T,resto:0,lim:null};
+ const senal=Math.round(T*50)/100;
+ return{T,dias,todo:false,senal,resto:Math.round((T-senal)*100)/100,lim:d?new Date(d.getFullYear(),d.getMonth(),d.getDate()-30):null};
+}
+function ctValues(){
+ const c=G.ct,m=MENUS.find(x=>x.id===G.menu),P=ctPagos(),pax=G.adultos+G.ninos;
+ const zona=[c.zonas.map((z,i)=>i?z.toLowerCase():z).join(' y '),c.zonaOtra.trim()].filter(Boolean).join(' · ');
+ const ivaTxt={incl:' (IVA incluido)',mas:' (IVA no incluido)',no:''}[G.iva];
+ const nombre=(G.cliente||'').trim();
+ return{
+  cliente_nombre:nombre,cliente_documento:c.doc,cliente_telefono:c.tel,cliente_email:c.email,cliente_domicilio:c.dom,
+  evento_tipo:G.evento||'',evento_espacio:zona||'Por confirmar',
+  evento_fecha:G.fecha?dmy(pd(G.fecha)):'Por confirmar',evento_hora_inicio:G.hora||'Por confirmar',evento_hora_fin:c.horaFin||'Por confirmar',
+  evento_asistentes:String(pax),evento_minimo:c.minimo?String(c.minimo):'',
+  servicio_menu:G.modo==='menu'?`${m.name} · ${eur(m.p)}/pax`:'A la carta por momentos',
+  servicio_precio_pp:G.modo==='menu'?num(m.p):'',servicio_comensales:G.modo==='menu'?String(G.adultos):String(pax),
+  servicios_adicionales:c.servEdit?c.serv:servAuto(),
+  presupuesto_total:num(P.T)+ivaTxt,pago_total:num(P.T)+ivaTxt,
+  pago_senal:P.todo?num(P.senal)+' (100 %)':num(P.senal),pago_segundo:P.todo?'—':num(P.resto),
+  pago_fecha_limite:P.todo?'—':(P.lim?dmy(P.lim):'Por confirmar'),
+  pago_concepto:('EVENTO '+nombre).trim()+(nombre?'':' '),pago_forma:'Transferencia bancaria'};
+}
+function ctDraw(){
+ const c=G.ct;
+ document.querySelectorAll('#ctf [data-c]').forEach(el=>{el.value=c[el.dataset.c]??''});
+ document.querySelectorAll('#ctf [data-k2]').forEach(el=>{el.value=G[el.dataset.k2]??''});
+ if(!c.servEdit)document.querySelector('#ctf [data-c=serv]').value=servAuto();
+ $('ctzon').innerHTML=ZONAS.map(z=>`<button class="ck" data-zon="${esc(z)}" aria-pressed="${c.zonas.includes(z)}">${esc(z)}</button>`).join('');
+ ctSummary();
+}
+function ctSummary(){
+ const P=ctPagos(),m=MENUS.find(x=>x.id===G.menu);
+ const row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
+ $('ctsum').innerHTML=row('Evento',esc(G.evento||'—'))+row('Fecha',G.fecha?dmy(pd(G.fecha)):'Por confirmar')+row('Asistentes',`${G.adultos+G.ninos}${G.ninos?` (${G.ninos} niños)`:''}`)
+  +row('Menú',G.modo==='menu'?`${esc(m.name)} · ${eur(m.p)}/pax`:'A la carta')+row('Total',eur(P.T)+({incl:' · IVA incl.',mas:' · sin IVA',no:''}[G.iva]))
+  +(P.todo?row('Pago','100 % al reservar'):row('Señal 50 %',eur(P.senal))+row('Segundo pago',`${eur(P.resto)}${P.lim?' · antes del '+dmy(P.lim):''}`));
+ const w=[];
+ if(!G.cliente.trim())w.push('Falta el nombre del cliente: el concepto de la transferencia saldrá solo con «EVENTO».');
+ if(!G.fecha)w.push('Sin fecha no se puede calcular la fecha límite del segundo pago.');
+ if(P.todo&&P.dias>=0)w.push(`Faltan ${P.dias} días para el evento: según el contrato se paga el 100 % al reservar.`);
+ if(P.dias!==null&&P.dias<0)w.push('La fecha del evento ya ha pasado.');
+ if(G.iva==='no')w.push('El presupuesto no menciona el IVA: la casilla del IVA quedará sin marcar.');
+ $('ctwarn').innerHTML=w.map(t=>`<p class="ctw" style="margin:10px 0 0">${esc(t)}</p>`).join('');
+}
+function openCt(){
+ G.ct=Object.assign(ctBlank(),G.ct||{});
+ ctDraw();$('scrim').hidden=false;$('ctd').hidden=false;$('ctclose').focus();
+}
+const closeCt=()=>{$('ctd').hidden=true;$('scrim').hidden=true};
+$('bCt').onclick=openCt;$('bCt2').onclick=openCt;$('ctclose').onclick=closeCt;$('ctcancel').onclick=closeCt;
+$('ctf').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.c){G.ct[t.dataset.c]=t.value;if(t.dataset.c==='serv')G.ct.servEdit=true}
+ else if(t.dataset.k2){G[t.dataset.k2]=t.value;const f=document.querySelector(`#form [data-k="${t.dataset.k2}"]`);if(f)f.value=t.value;refresh();ctSummary()}
+ persist();
+});
+$('ctf').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.zon){const z=b.dataset.zon,a=G.ct.zonas;G.ct.zonas=a.includes(z)?a.filter(x=>x!==z):ZONAS.filter(x=>a.includes(x)||x===z);b.setAttribute('aria-pressed',G.ct.zonas.includes(z));persist()}
+ if(b.id==='ctreset'){G.ct.servEdit=false;G.ct.serv='';ctDraw();persist()}
+});
+$('ctmake').onclick=async()=>{
+ const b=$('ctmake');b.disabled=true;persist();
+ const ok=await window.MajumiPDF.contract(ctValues(),`Contrato ${G.evento||'evento'}${G.cliente?' - '+G.cliente:''} - Majumi`,{template:'../contrato/Contrato_eventos_Majumi_Beach_Club.pdf',iva:{incl:'si',mas:'no',no:''}[G.iva]});
+ b.disabled=false;if(ok)closeCt();
+};
+
 /* ---------- Mis presupuestos ---------- */
 function openList(){
- $('dl').innerHTML=LIST.length?LIST.map(g=>`<div class="sv${g.id===G.id?' cur':''}"><div><h3>${esc(g.evento||'Sin título')}</h3><p>${esc(g.cliente||'Sin cliente')}${g.fecha?' · '+esc(g.fecha.split('-').reverse().join('/')):''}</p></div><b style="font-family:'Cormorant Garamond',serif;font-size:20px;white-space:nowrap">${eur((()=>{const k=G;G=Object.assign(blank(),g);const t=total();G=k;return t})())}</b><div class="a"><button data-open="${g.id}">Abrir</button><button data-dup="${g.id}">Duplicar</button><button class="del" data-rm="${g.id}">Borrar</button></div></div>`).join(''):'<p>No hay presupuestos guardados.</p>';
+ $('dl').innerHTML=LIST.length?LIST.map(g=>`<div class="sv${g.id===G.id?' cur':''}"><div><h3>${esc(g.evento||'Sin título')}</h3><p>${esc(g.cliente||'Sin cliente')}${g.fecha?' · '+esc(g.fecha.split('-').reverse().join('/')):''}</p></div><b style="font-family:'Cormorant Garamond',serif;font-size:20px;white-space:nowrap">${eur((()=>{const k=G;G=Object.assign(blank(),g);const t=total();G=k;return t})())}</b><div class="a"><button data-open="${g.id}">Abrir</button><button data-ct="${g.id}">Contrato</button><button data-dup="${g.id}">Duplicar</button><button class="del" data-rm="${g.id}">Borrar</button></div></div>`).join(''):'<p>No hay presupuestos guardados.</p>';
  $('scrim').hidden=false;$('drawer').hidden=false;$('dclose').focus();
 }
 const closeList=()=>{$('scrim').hidden=true;$('drawer').hidden=true};
-$('bList').onclick=openList;$('bList2').onclick=openList;$('dclose').onclick=closeList;$('scrim').onclick=closeList;
+$('bList').onclick=openList;$('bList2').onclick=openList;$('dclose').onclick=closeList;$('scrim').onclick=()=>{closeList();closeCt()};
 $('dl').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.open){openG(LIST.find(x=>x.id===b.dataset.open));closeList()}
- if(b.dataset.dup){const g=JSON.parse(JSON.stringify(LIST.find(x=>x.id===b.dataset.dup)));g.id=uid();g.cliente='';g.evento=(g.evento||'')+' (copia)';openG(g);closeList()}
+ if(b.dataset.ct){openG(LIST.find(x=>x.id===b.dataset.ct));closeList();openCt()}
+ if(b.dataset.dup){const g=JSON.parse(JSON.stringify(LIST.find(x=>x.id===b.dataset.dup)));g.id=uid();g.cliente='';delete g.ct;g.evento=(g.evento||'')+' (copia)';openG(g);closeList()}
  if(b.dataset.rm){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar?';return}LIST=LIST.filter(x=>x.id!==b.dataset.rm);try{localStorage.setItem('majumi-gen',JSON.stringify(LIST))}catch(x){}if(G.id===b.dataset.rm)openG(LIST[0]||blank());openList()}
 });
 $('bNew').onclick=()=>openG(blank());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeList()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ctd').hidden)closeCt();else if(!$('drawer').hidden)closeList()});
 document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{document.body.dataset.v=b.dataset.mv;document.querySelectorAll('[data-mv]').forEach(x=>x.setAttribute('aria-selected',x===b));window.scrollTo(0,0);if(b.dataset.mv==='prev')drawPreview()});
 document.body.dataset.v='form';
 

@@ -1,5 +1,6 @@
 /* Majumi · generador de PDF compartido (web, generador y stands).
  * MajumiPDF.make(html, nombreArchivo, {selector, onProgress})
+ * MajumiPDF.contract(campos, nombreArchivo, {template, iva}): rellena el contrato modelo editable.
  *  - Pinta las páginas dentro de la pantalla (detrás de un aviso), no fuera de ella:
  *    Safari deja en blanco lo que está a -10000px.
  *  - Al terminar enseña un aviso con "Descargar PDF" y, si el móvil lo permite, "Compartir".
@@ -8,7 +9,8 @@
 (function () {
   const CDN = {
     h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-    pdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+    pdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'
   };
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const load = src => new Promise((ok, ko) => {
@@ -32,6 +34,50 @@
     ov.innerHTML = '<div class="mjp-box"><h3>Preparando tu PDF</h3><p id="mjp-t">Un momento…</p><div class="mjp-bar"><i id="mjp-i"></i></div></div>';
     document.body.appendChild(ov); return ov;
   }
+  // Aviso final con "Descargar PDF" y, si el móvil lo permite, "Compartir".
+  function ready(ov, blob, filename) {
+    const name = (filename || 'Majumi').replace(/[\\/:*?"<>|#&']/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+    const url = URL.createObjectURL(blob);
+    let file = null; try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) {}
+    const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    ov.innerHTML = `<div class="mjp-box"><h3>Tu PDF está listo</h3><p>${name.replace(/</g, '&lt;')}</p>
+      <a class="mjp-b p" id="mjp-dl" href="${url}" download="${name.replace(/"/g, '')}">Descargar PDF</a>
+      ${canShare ? '<button class="mjp-b s" id="mjp-sh">Compartir o enviar por WhatsApp</button>' : ''}
+      <button class="mjp-b o" id="mjp-x">Cerrar</button></div>`;
+    const close = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+    ov.querySelector('#mjp-x').onclick = close;
+    ov.querySelector('#mjp-dl').addEventListener('click', () => setTimeout(close, 400));
+    if (canShare) ov.querySelector('#mjp-sh').onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) {} };
+    ov.querySelector('#mjp-dl').focus();
+  }
+
+  /* Contrato: rellena los campos del PDF modelo (contrato/) y lo deja editable,
+   * para que el cliente complete sus datos y firme. values = {campo: texto}; opt.iva = 'si' | 'no' | ''. */
+  async function contract(values, filename, opt) {
+    opt = opt || {};
+    const ov = overlay();
+    const say = (t, f) => { const a = ov.querySelector('#mjp-t'); if (a) a.textContent = t; const b = ov.querySelector('#mjp-i'); if (b && f != null) b.style.width = Math.round(f * 100) + '%'; };
+    try {
+      say('Cargando…', .2);
+      await load(CDN.lib);
+      const res = await fetch(opt.template || 'contrato/Contrato_eventos_Majumi_Beach_Club.pdf', { cache: 'no-cache' });
+      if (!res.ok) throw new Error('plantilla');
+      say('Rellenando el contrato…', .6);
+      const L = window.PDFLib;
+      const pdf = await L.PDFDocument.load(await res.arrayBuffer());
+      const form = pdf.getForm();
+      Object.entries(values).forEach(([k, v]) => { try { form.getTextField(k).setText(String(v ?? '')); } catch (e) {} });
+      if (opt.iva) { try { form.getRadioGroup('iva_incluido').select(opt.iva); } catch (e) {} }
+      const bytes = await pdf.save();
+      ready(ov, new Blob([bytes], { type: 'application/pdf' }), filename);
+      return true;
+    } catch (e) {
+      ov.innerHTML = '<div class="mjp-box"><h3>No se pudo crear el contrato</h3><p>Revisa la conexión a internet e inténtalo de nuevo.</p><button class="mjp-b o" id="mjp-x">Cerrar</button></div>';
+      ov.querySelector('#mjp-x').onclick = () => ov.remove();
+      return false;
+    }
+  }
+
   async function make(html, filename, opt) {
     opt = opt || {};
     const sel = opt.selector || '.q-pg';
@@ -60,20 +106,7 @@
         c.width = c.height = 0;
       }
       stage.remove();
-      const name = (filename || 'Majumi').replace(/[\\/:*?"<>|#&']/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
-      const blob = doc.output('blob');
-      const url = URL.createObjectURL(blob);
-      let file = null; try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) {}
-      const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
-      ov.innerHTML = `<div class="mjp-box"><h3>Tu PDF está listo</h3><p>${name.replace(/</g, '&lt;')}</p>
-        <a class="mjp-b p" id="mjp-dl" href="${url}" download="${name.replace(/"/g, '')}">Descargar PDF</a>
-        ${canShare ? '<button class="mjp-b s" id="mjp-sh">Compartir o enviar por WhatsApp</button>' : ''}
-        <button class="mjp-b o" id="mjp-x">Cerrar</button></div>`;
-      const close = () => { ov.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
-      ov.querySelector('#mjp-x').onclick = close;
-      ov.querySelector('#mjp-dl').addEventListener('click', () => setTimeout(close, 400));
-      if (canShare) ov.querySelector('#mjp-sh').onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) {} };
-      ov.querySelector('#mjp-dl').focus();
+      ready(ov, doc.output('blob'), filename);
       return true;
     } catch (e) {
       stage.remove();
@@ -82,5 +115,5 @@
       return false;
     }
   }
-  window.MajumiPDF = { make };
+  window.MajumiPDF = { make, contract };
 })();
