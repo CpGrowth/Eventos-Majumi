@@ -35,12 +35,12 @@
     document.body.appendChild(ov); return ov;
   }
   // Aviso final con "Descargar PDF" y, si el móvil lo permite, "Compartir".
-  function ready(ov, blob, filename) {
+  function ready(ov, blob, filename, warn) {
     const name = (filename || 'Majumi').replace(/[\\/:*?"<>|#&']/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
     const url = URL.createObjectURL(blob);
     let file = null; try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) {}
     const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
-    ov.innerHTML = `<div class="mjp-box"><h3>Tu PDF está listo</h3><p>${name.replace(/</g, '&lt;')}</p>
+    ov.innerHTML = `<div class="mjp-box"><h3>Tu PDF está listo</h3><p>${name.replace(/</g, '&lt;')}</p>${warn ? `<p style="color:#f0b48a">${warn.replace(/</g, '&lt;')}</p>` : ''}
       <a class="mjp-b p" id="mjp-dl" href="${url}" download="${name.replace(/"/g, '')}">Descargar PDF</a>
       ${canShare ? '<button class="mjp-b s" id="mjp-sh">Compartir o enviar por WhatsApp</button>' : ''}
       <button class="mjp-b o" id="mjp-x">Cerrar</button></div>`;
@@ -66,10 +66,12 @@
       const L = window.PDFLib;
       const pdf = await L.PDFDocument.load(await res.arrayBuffer());
       const form = pdf.getForm();
-      Object.entries(values).forEach(([k, v]) => { try { form.getTextField(k).setText(String(v ?? '')); } catch (e) {} });
-      if (opt.iva) { try { form.getRadioGroup('iva_incluido').select(opt.iva); } catch (e) {} }
+      const fail = [];
+      Object.entries(values).forEach(([k, v]) => { try { form.getTextField(k).setText(String(v ?? '')); } catch (e) { fail.push(k); console.warn('Contrato: campo sin rellenar', k, e); } });
+      if (opt.iva) { try { form.getRadioGroup('iva_incluido').select(opt.iva); } catch (e) { fail.push('iva_incluido'); console.warn(e); } }
       const bytes = await pdf.save();
-      ready(ov, new Blob([bytes], { type: 'application/pdf' }), filename);
+      ready(ov, new Blob([bytes], { type: 'application/pdf' }), filename,
+        fail.length ? `Ojo: ${fail.length === 1 ? 'un campo no se ha podido rellenar' : fail.length + ' campos no se han podido rellenar'} (${fail.map(f => f.replace(/_/g, ' ')).join(', ')}). Revísalo en el PDF.` : '');
       return true;
     } catch (e) {
       ov.innerHTML = '<div class="mjp-box"><h3>No se pudo crear el contrato</h3><p>Revisa la conexión a internet e inténtalo de nuevo.</p><button class="mjp-b o" id="mjp-x">Cerrar</button></div>';

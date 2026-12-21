@@ -318,7 +318,7 @@ button{cursor:pointer}
    <div class="g2">
     <label class="f full">Otra zona o detalle <span style="font-size:12px">(opcional)</span><input data-c="zonaOtra" placeholder="Ej.: terraza exterior"></label>
     <label class="f">Hora de inicio<input type="time" data-k2="hora"></label>
-    <label class="f">Hora de finalización<input type="time" data-c="horaFin"></label>
+    <label class="f">Hora de finalización<input data-c="horaFin" placeholder="Ej.: 19:00 o 17:00-19:00"></label>
     <label class="f full">Mínimo garantizado de asistentes <span style="font-size:12px">(si procede)</span><input type="number" min="0" inputmode="numeric" data-c="minimo"></label>
    </div>
   </div>
@@ -402,7 +402,7 @@ function lines(){
  const L=[];const m=MENUS.find(x=>x.id===G.menu);
  if(G.modo==='menu'){L.push([`${m.name} · adultos`,`${G.adultos} × ${eur(m.p)}`,G.adultos*m.p]);if(G.kidsMenu&&G.ninos)L.push(['Menú infantil',`${G.ninos} × ${eur(G.kidsPrice)}`,G.ninos*G.kidsPrice])}
  else G.moms.forEach(mo=>{const s=mo.it.reduce((a,i)=>a+(+i.q||0)*(+i.p||0),0);if(mo.it.length)L.push([mo.t||'Momento',mo.it.map(i=>i.n).filter(Boolean).slice(0,5).join(', '),s])});
- G.extras.forEach(x=>L.push([x.n||'Extra',x.q!=1?`${x.q} × ${eur(x.p)}`:(x.d||''),(+x.q||0)*(+x.p||0)]));
+ G.extras.forEach(x=>L.push([x.n||'Extra',x.q!=1&&+x.p?`${x.q} × ${eur(x.p)}`:(x.d||''),(+x.q||0)*(+x.p||0),!+x.p]));
  return L;
 }
 const total=()=>lines().reduce((a,l)=>a+l[2],0);
@@ -464,7 +464,7 @@ function coverHTML(T){
  <div class="q-facts"><div>${d?`<b>${d.getDate()} de ${MES[d.getMonth()]}</b>${DIA[d.getDay()].toUpperCase()} · ${d.getFullYear()}${G.hora?' · '+esc(G.hora)+' H':''}`:'<b>Fecha</b>POR CONFIRMAR'}</div><div><b>${pax} invitados</b>${G.adultos} ADULTOS${G.ninos?` · ${G.ninos} NIÑOS`:''}</div><div><b>Majumi Beach</b>MÁLAGA</div></div>
  <div class="q-cvtot"><span>TOTAL ESTIMADO</span><b>${eur(T)}</b></div></div><div class="q-foot">MAJUMIBEACH.COM</div></section>`;
 }
-const lnHTML=it=>`<div class="q-ln"><div><b>${esc(it.n||'—')}</b>${it.d?`<i>${esc(it.d)}</i>`:''}</div><span class="q-qx">${+it.q||0} × ${eur(it.p)}</span><span class="q-am">${eur((+it.q||0)*(+it.p||0))}</span></div>`;
+const lnHTML=it=>`<div class="q-ln"><div><b>${esc(it.n||'—')}</b>${it.d?`<i>${esc(it.d)}</i>`:''}</div><span class="q-qx">${+it.p?`${+it.q||0} × ${eur(it.p)}`:''}</span><span class="q-am">${+it.p?eur((+it.q||0)*(+it.p||0)):'Incluido'}</span></div>`;
 const R=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 function sections(T){
  const S=[];let n=0;
@@ -488,7 +488,7 @@ function sections(T){
    });
   }
  }
- if(G.extras.length){const b=G.extras.map(lnHTML);b[0]=h('Extras incluidos','Lo que habéis elegido añadir a la celebración.')+b[0];b[b.length-1]+=`<div class="q-sub"><span>Subtotal extras</span><b>${eur(G.extras.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0))}</b></div>`;S.push({sec:'EXTRAS',blocks:b})}
+ if(G.extras.length){const b=G.extras.map(lnHTML);b[0]=h('Extras incluidos','Lo que habéis elegido añadir a la celebración.')+b[0];b[b.length-1]+=`<div class="q-sub"><span>Subtotal extras</span><b>${eur(G.extras.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0))}</b></div>`;const whole=b.join('');S.push({sec:'EXTRAS',blocks:fits('X',whole,false)?[whole]:b})}
  const o=G.opt,ob=[];
  if(o.chuches)ob.push(`<div class="q-opt"><div><h3>Mesa de chuches</h3><p>La prepara ${esc(G.chuchesCon||'nuestra proveedora')}. Os ponemos en contacto y os pasa su propuesta.</p></div><span class="v">Presupuesto aparte</span></div>`);
  if(o.stands){const st=STANDS.filter(s=>G.stands[s[0]]);if(st.length)ob.push(`<div class="q-opt" style="border:0"><div><h3>Stands gastronómicos</h3><p>Montados en nuestras cabañas frente al mar, ideales para la bienvenida.</p></div><span class="v"></span></div><div class="q-pcs">${st.map(s=>`<div class="q-pc big"><img src="${IMG}st_${s[0]}.jpg" alt=""><div><b>${s[1]}</b><span>${s[2]} €</span></div></div>`).join('')}</div>`)}
@@ -500,7 +500,7 @@ function sections(T){
  const L=lines(),pax=G.adultos+G.ninos||1;
  const iva={incl:'Precios con IVA incluido.',mas:'Precios sin IVA (IVA no incluido).',no:''}[G.iva];
  const rb=[h('Vuestro presupuesto',`${esc(G.evento||'Vuestro evento')}${G.fecha?' · '+(()=>{const d=pd(G.fecha);return `${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`})():''} · ${G.adultos} adultos${G.ninos?' y '+G.ninos+' niños':''}.`)];
- L.forEach(l=>rb.push(`<div class="q-sm"><div><b>${esc(l[0])}</b>${l[1]?`<small>${esc(l[1])}</small>`:''}</div><span class="q-am">${eur(l[2])}</span></div>`));
+ L.forEach(l=>rb.push(`<div class="q-sm"><div><b>${esc(l[0])}</b>${l[1]?`<small>${esc(l[1])}</small>`:''}</div><span class="q-am">${l[3]?'Incluido':eur(l[2])}</span></div>`));
  rb.push(`<div class="q-total q-marble"><div><small>TOTAL ESTIMADO</small><div class="q-avg">${pax} invitados · ${eur(T/pax)} de media por invitado</div></div><b>${eur(T)}</b></div>`);
  const note=[iva,ob.length?'Los opcionales van aparte, según lo que decidáis.':'',G.nota].filter(Boolean).join(' ');
  if(note)rb.push(`<p class="q-note">${esc(note)}</p>`);
@@ -557,7 +557,7 @@ const num=v=>{v=Math.round((+v||0)*100)/100;const[i,d]=v.toFixed(2).split('.');r
 const dmy=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
 const ctBlank=()=>({zonas:[],zonaOtra:'',horaFin:'',minimo:'',doc:'',tel:'',email:'',dom:'',serv:'',servEdit:false});
 function servAuto(){
- const t=[],it=x=>`${x.n||'Extra'}${+x.q!==1?` (${+x.q||0} × ${eur(x.p)})`:''}: ${eur((+x.q||0)*(+x.p||0))}`;
+ const t=[],it=x=>+x.p?`${x.n||'Extra'}${+x.q!==1?` (${+x.q||0} × ${eur(x.p)})`:''}: ${eur((+x.q||0)*(+x.p||0))}`:`${x.n||'Extra'}${x.d?' ('+x.d+')':''}: incluido`;
  if(G.modo==='menu'&&G.kidsMenu&&G.ninos)t.push(`Menú infantil (${G.ninos} × ${eur(G.kidsPrice)}): ${eur(G.ninos*G.kidsPrice)}`);
  if(G.modo==='carta')G.moms.forEach(mo=>{if(mo.it.length)t.push(`${mo.t||'Momento'}: ${eur(mo.it.reduce((a,i)=>a+(+i.q||0)*(+i.p||0),0))}`)});
  G.extras.forEach(x=>t.push(it(x)));
@@ -581,7 +581,7 @@ function ctValues(){
   evento_tipo:G.evento||'',evento_espacio:zona||'Por confirmar',
   evento_fecha:G.fecha?dmy(pd(G.fecha)):'Por confirmar',evento_hora_inicio:G.hora||'Por confirmar',evento_hora_fin:c.horaFin||'Por confirmar',
   evento_asistentes:String(pax),evento_minimo:c.minimo?String(c.minimo):'',
-  servicio_menu:G.modo==='menu'?`${m.name} · ${eur(m.p)}/pax`:'A la carta por momentos',
+  servicio_menu:G.modo==='menu'?`${m.tag==='Menú cóctel'?'Menú cóctel · ':''}${m.name} · ${eur(m.p)}/pax`:'A la carta por momentos',
   servicio_precio_pp:G.modo==='menu'?num(m.p):'',servicio_comensales:G.modo==='menu'?String(G.adultos):String(pax),
   servicios_adicionales:c.servEdit?c.serv:servAuto(),
   presupuesto_total:num(P.T)+ivaTxt,pago_total:num(P.T)+ivaTxt,
